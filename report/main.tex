@@ -2,13 +2,33 @@
 
 % --- Packages ---
 \usepackage[utf8]{inputenc} % Encoding
-\usepackage{amsmath,amssymb} % Math symbols
+\usepackage{amsmath,amssymb,amsthm} % Math symbols
 \usepackage{graphicx} % Including images
 \usepackage[colorlinks=true, allcolors=blue]{hyperref} % Hyperlinks
 
+% --- Utility ---
+\newcommand{\bigO}{\mathcal{O}}
+\newcommand{\Universe}{\mathcal{U}}
+
+\newcommand{\card}[1]{\left\lvert #1 \right\rvert}
+\newcommand{\ceil}[1]{\left\lceil #1 \right\rceil }
+
+\hfuzz=10pt  % allows up to 10pt of overfull without warning
+
+\newtheorem{defn}{Definition}
+\newtheorem{theo}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem*{remark}{Remark}
+
 % --- Metadata ---
-\title{Complexity Analysis of the Compressed Cover Tree in Terms of Doubling Dimension}
-\author{Marco Tessari \\ \small Scuola Ortogonale}
+\title{A New Formulation of the Compressed Cover Tree and Complexity Analysis via Doubling Dimension}
+\author{
+  Marco Tessari \\
+  \small Scuola Ortogonale
+  \and
+  Andrea Pietracaprina \\
+  \small Menthor
+}
 \date{\today}
 
 \begin{document}
@@ -16,8 +36,8 @@
 \maketitle
 
 \begin{abstract}
-
-    
+Given a reference set $R$ of $n$ points and a query point $q$ in a metric space, finding the k-nearest neighbors of $q$ in $R$ is a very important task for many applications, including clustering, information retrieval, recomendation systems, outlier detection, and others. Various data structures have been proposed in the past to solve the problem in sublinear time, most notably KD-Trees and LSH.\\
+The goal of this report is to present the Compressed Cover Tree data structure proposed by Elkin et al., its main properties and the algorithms used to build and maintain the structure, as well as computing the nearest neighbors search. The algorithms are studied with a beyond worst-case approach, parametrizing the analysis using the doubling dimension $D$ of the host metric space.    
 \end{abstract}
 
 \input{sections/introduction}
@@ -25,6 +45,8 @@
 \input{sections/covertree}
 
 \input{sections/algorithms}
+
+\input{sections/search}
 
 \input{sections/implementation}
 
