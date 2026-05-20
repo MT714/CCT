@@ -1,21 +1,26 @@
 \section{Introduction}
 
-In a given metric space $(\Universe, d)$, solving the $k$-nearest neighbors search problem means finding all $k \geq 1$ points in a given reference set $R \subseteq \Universe$ closest to another point $q \in \Universe$. The generality of the problem makes it of high interest for multiple applications, for example:
+In a given metric space $(\Universe, d)$, solving the $k$-nearest neighbors search problem means finding all $k \geq 1$ points in a given reference set $R \subseteq \Universe$ closest to another point $q \in \Universe$.
+The generality of the problem makes it of high interest for multiple applications, for example:
 \begin{itemize}
     \item \textbf{Information retrieval}: retrieval of resources that best match a given query.
     \item \textbf{Plagiarism detection}: identify documents with similar structure.
-    \item \textbf{Recommendation systems}: provide suggiestions based on what similar users like/consume.
+    \item \textbf{Recommendation systems}: provide suggestions based on what similar users like.
     \item \textbf{Classification}: calssify a record in a given dataset based on similarity to other records.
-    \item other...
 \end{itemize}
 
-By finding all $k$ points closest to $q$ we mean the following: let $d_1 \leq d_2 \leq \dots \leq d_n$ be the distances from $q$ to the points in $R$, sorted in nondecreasing order. The $k$-nearest neighbors set of $q$ is $NN_k(q) = \{p \in R \mid d(p, q) \leq d_k\}$, and solving the $k$-nearest neighbors search consists in finding $NN_k(q)$.\\
-It's often acceptable to return any subset of the first $k$ points of $NN_k(q)$, disregarding eventual points at the same distance as the furthest point from $q$ in the set.
-\newline
-By using a max-heap, it's easy to solve the problem in $\bigO(n \log k)$ time by scanning $R$. While simple, this algorithm has unacceptable performance for big reference sets $R$; it's also worth nothing that the $\bigO(\cdot)$ hides any complexity related to the computation of the distance function (which for euclidian space is linear in the dimension of the space). Various data structures have thus been proposed to solve the problem in sublinear time.\\
-For example, KD-trees partition the space using axis-aligned hyperplanes to create a hierarchical structure. In the best-case scenario, specifically in low-dimensional spaces with well-distributed data, KD-trees can reduce the query time to $\bigO(\log n)$. However, they suffer significantly from the "curse of dimensionality": as the number of dimensions increases, the algorithm ends up visiting a number of nodes that is exponential in the dimension of the host space, significantly degrading performance.\\
-Another popular approach is Locality-Sensitive Hashing (LSH), which uses hash functions to map nearby points into the same "buckets" with high probability. While LSH is very fast and can handle high-dimensional data, it is a probabilistic method, meaning it may not always return the true nearest neighbors, and in order to improve on precision one must increase the space used, in order to store more hash tables.
-\newline
+By finding all $k$ points closest to $q$ we mean the following: let $d_1 \leq d_2 \leq \dots \leq d_n$ be the distances from $q$ to the points in $R$, sorted in nondecreasing order.
+The $k$-nearest neighbors set of $q$ is $NN_k(q) = \{p \in R \mid d(p, q) \leq d_k\}$, and solving the $k$-nearest neighbors search consists in finding $NN_k(q)$.\\
+It's often acceptable to return any subset of the first $k$ points of $NN_k(q)$, disregarding eventual points at the same distance as the furthest point from $q$ in the set.\\
+By using a max-heap, it's easy to solve the problem in $\bigO(n \log k)$ time by scanning $R$.
+While simple, this algorithm has unacceptable performance for big reference sets $R$; it's also worth nothing that the $\bigO(\cdot)$ hides any complexity related to the computation of the distance function (which for euclidian space is linear in the dimension of the space).
+Various data structures have thus been proposed to solve the problem in sublinear time.\\
+For example, KD-trees partition the space using axis-aligned hyperplanes to create a hierarchical structure.
+In the best-case scenario, specifically in low-dimensional spaces with well-distributed data, KD-trees can reduce the query time to $\bigO(\log n)$.
+However, they suffer significantly from the "curse of dimensionality": as the number of dimensions increases, the algorithm ends up visiting a number of nodes that is exponential in the dimension of the host space, significantly degrading performance.\\
+Another popular approach is Locality-Sensitive Hashing (LSH), which uses hash functions to map nearby points into the same "buckets" with high probability.
+While LSH is very fast and can handle high-dimensional data, it is a probabilistic method, meaning it may not always return the true nearest neighbors, and in order to improve on precision one must increase the space used, in order to store more hash tables.\\
+
 In this report we present the Compressed Cover Tree data structure, along with its fundamental properties and main algorithms.
 
 
@@ -23,7 +28,8 @@ In this report we present the Compressed Cover Tree data structure, along with i
 
 Cover Trees were first proposed by Alina Beygelzimer et al. in 2006, as a subset of the Navigating Nets data structure proposed by Robert Krauthgamer and ames R. Lee.\\
 Cover Trees were then refined into Compressed Cover Trees by Yury Elkin and Vitaliy Kurli in 2023, providing a lighter data structure and analyzing the complexity of the algorithms in terms of the \textbf{expansion constant $c(R)$}.\\
-For notational clarity, let the open ball of radius $r>0$ centered at a point $p \in \Universe$ be $B(p,r) = \{q \in R \mid d(p, q) < r\}$. Given a set $X \subseteq \Universe$, we denote $B_X(p, r) = B(p, r) \cap X$.
+For notational clarity, let the open ball of radius $r>0$ centered at a point $p \in \Universe$ be $B(p,r) = \{q \in R \mid d(p, q) < r\}$.
+Given a set $X \subseteq \Universe$, we denote $B_X(p, r) = B(p, r) \cap X$.
 
 \begin{defn}[Expansion constant $c(R)$]
     Let $R \neq \emptyset$ be a finite subset of the metric space $(\Universe, d)$. The \textbf{expansion constant} $c(R)$ is the smallest value $c$ such that
@@ -35,7 +41,8 @@ For notational clarity, let the open ball of radius $r>0$ centered at a point $p
 
 In the algorithms of the Cover Tree we consider a number of points in $R$ that are alse in a given ball of radius $r>0$ around a given $q \in \Universe$.
 The expansion constant is a measure of how many times at most the number of points taken in consideration can increase, if $r$ is doubled. 
-parametrizing the analysis using $c(R)$ allows us to prove that the time complexity of some algorithms is in the order of $c(R)^{\bigO(1)} \log n$. While not strictly dependant on the size of $R$, but rather on the distribution of its points, the parameter is highly sensible to variations and can increase up to $c(R) = n$ with a single outlier.
+Parametrizing the analysis using $c(R)$ allows us to prove that the time complexity of some algorithms is in the order of $c(R)^{\bigO(1)} \log n$.
+While not strictly dependant on the size of $R$, but rather on the distribution of its points, the parameter is highly sensible to variations and can increase up to $c(R) = n$ with a single outlier.
 
 
 \subsection{The doubling dimension}
@@ -53,7 +60,7 @@ This parameter expresses a concept that is similar (although not equal) to the e
 \end{defn}
 
 \begin{remark}
-    By definition, $C \geq 2$ and thus $D \geq 1$.
+    By definition $C \geq 2$ and thus $D \geq 1$.
 \end{remark}
 
 The doubling constant $C$ is the minimum number of (open) balls of radius $r$ required to fully cover a ball of size $2r$, whereas the doubling dimension is defined such that $C = 2^D$.
@@ -64,23 +71,27 @@ The doubling dimension captures the concept of "volume" growth, and has some int
     \item For $\Universe = \bigcup_{i = 1}^m \Universe_i$ with the same distance function, $D \leq \max_i D_i + \log m$. 
 \end{itemize}
 
-Another useful concept for our problem is the sparsity of a set. This captures the idea of having all points in a set at a minimum distance between one another.
+Another useful concept for our problem is the sparsity of a set.
+This captures the idea of having all points in a set at a minimum distance between one another.
 
 \begin{defn}[$r$-sparse set]
-    A finite set $R \subseteq (\Universe, d)$ is said to be $r$-sparse if for all distinct $p, q \in R$ we have that $d(p, q) \geq r$.
+    A finite set $R \subseteq (\Universe, d)$ is said to be \textbf{$r$-sparse} if for all distinct $p, q \in R$ we have that $d(p, q) \geq r$.
 \end{defn}
 
-A Cover Tree is a data structure subdivided into levels, where each level $l \in \mathbb{Z}$ contains a $2^l$-sparse subset of $R$. The following theorem relates $r$-sparse sets and the doubling dimension.
+A Cover Tree is a data structure subdivided into levels, where each level $l \in \mathbb{Z}$ contains a $2^l$-sparse subset of $R$.
+The following theorem relates $r$-sparse sets and the doubling dimension.
 
 \begin{theo}\label{thm:ddbound}
-    Let $X$ be a $r$-sparse subset of $\Universe$ with doubling dimension $D$. Then for any $t \geq r$ and $p \in \Universe$
+    Let $X$ be a $r$-sparse subset of $\Universe$ with doubling dimension $D$.
+    Then for any $t \geq r$ and $p \in \Universe$
     \[
         \card{B_X(p, t)} \leq 2^{\ceil{\log_2(2\frac{t}{r})} D} \leq (4\frac{t}{r})^D
     \]
     If $\frac{t}{r} = 2^k$ for some $k \in \mathbb{N}$, then the bound becomes $\leq (2\frac{t}{r})^D = 2^{(k+1)D}$
 \end{theo}
 \begin{proof}
-    By repeatedly applying the definition of doubling dimension $k \geq 0$ times, we can fully cover the ball $B_X(p, t)$ with $2^{kD}$ balls of radius $\frac{t}{2^k}$. After $k = \ceil{\log_2{2\frac{t}{r}}}$ iterations, each of these (open) balls has radius $\leq r/2$ and can thus contain at most one point of $X$.
+    By repeatedly applying the definition of doubling dimension $k \geq 0$ times, we can fully cover the ball $B_X(p, t)$ with $2^{kD}$ balls of radius $\frac{t}{2^k}$.
+    After $k = \ceil{\log_2{2\frac{t}{r}}}$ iterations, each of these (open) balls has radius $\leq r/2$ and can thus contain at most one point of $X$.
 \end{proof}
 
 This result will be used extensively in the following sections, as it can bound the number of considered nodes of the tree in terms of the $D$.\\
@@ -93,6 +104,9 @@ Theorem \ref{thm:ddbound} also gives us an interesting result about the aspect r
     Then the \textbf{aspect ratio} $\Delta$ of $R$ is defined as $\Delta = \frac{d_{max}}{d_{min}}$
 \end{defn}
 
-By viewing $R$ as a $d_{min}$-sparse set, and considering that it can be enclodsed in an open ball of radius $t > d_{max}$, since $\card R = \card{B_R(p, t)}$ for some $p \in R$ we can apply theroem \ref{thm:ddbound} to obtain $\card R \leq (4 \frac{t}{d_{min}})^D$. In the limit, when $t \rightarrow d_{max}$, we obtain
-\[\Delta \geq \frac{\sqrt[D]{\card R}}{4}\]
-If $\Universe$ contains the median point $p$ between the two diametral points of $R$, and if we suppose that $d_{max} \geq 2d_{min}$, we can enclose $R \subseteq B(p, t)$ with $t > d_{max}/2$ and refine the bound to $\Delta \geq \frac{\sqrt[D]{\card R}}{2}$
+By viewing $R$ as a $d_{min}$-sparse set, and considering that it can be enclodsed in an open ball of radius $t > d_{max}$, since $\card R = \card{B_R(p, t)}$ for some $p \in R$ we can apply Theorem \ref{thm:ddbound} to obtain $\card R \leq (4 \frac{t}{d_{min}})^D$.
+In the limit, when $t \rightarrow d_{max}$, we obtain
+\[
+    \Delta \geq \frac{\sqrt[D]{\card R}}{4}
+\]
+If $\Universe$ contains the median point $p$ between the two diametral points of $R$, and if we suppose that $d_{max} \geq 2d_{min}$, we can enclose $R \subseteq B(p, t)$ with $t > d_{max}/2$ and refine the bound to $\Delta \geq \frac{\sqrt[D]{\card R}}{2}$.

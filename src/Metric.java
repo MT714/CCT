@@ -8,4 +8,9 @@ public interface Metric<T> {
      * @return the distance between a and b
      */
     double distance(T a, T b);
+
+    default double sqDistance(T a, T b) {
+        double d = distance(a, b);
+        return d * d;
+    }
 }
