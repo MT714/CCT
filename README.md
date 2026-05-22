@@ -1,1 +1,1 @@
-##  Compressed Cover Tree
+##  Orthogonal Cover Tree
