@@ -12,7 +12,17 @@
 \newcommand{\Universe}{\mathcal{U}}
 
 \newcommand{\card}[1]{\left\lvert #1 \right\rvert}
-\newcommand{\ceil}[1]{\left\lceil #1 \right\rceil }
+\newcommand{\ceil}[1]{\left\lceil #1 \right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1 \right\rfloor}
+
+\newcommand{\ddim}{\delta}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\LT}{\mathcal{L}(\T)}
+
+\newcommand{\lvl}[1]{l(#1)}
+\newcommand{\parent}[1]{\pi(#1)}
+\newcommand{\children}[1]{\mathit{children}(#1)}
+\newcommand{\point}[1]{\mathit{point}(#1)}
 
 % disable spacing warnings
 \hbadness=100000
@@ -38,13 +48,14 @@
 \maketitle
 
 \begin{abstract}
-Given a reference set $R$ of $n$ points and a query point $q$ in a metric space, finding the k-nearest neighbors of $q$ in $R$ is a very important task for many applications, including clustering, information retrieval, recomendation systems, outlier detection, and others.
+Given a reference set $R$ of $n$ points and a query point $q$ in a metric space, finding the exact nearest neighbors of $q$ in $R$ is a fundamental task for many applications, including clustering, information retrieval, recommendation systems, outlier detection, and others.
 Various data structures and techniques have been proposed in the past to solve the problem in sublinear time, most notably KD-Trees and Locality Sensitive Hashing.
-KD-Trees do not scale up well with the dimension of the space, whereas LSH gives a good approximation of the solution, requiring additional space if we want to improve on precision.\\
-In this report we present a new formulation for the Compressed Cover Tree data structure, its main properties and the algorithms used to build and maintain the structure, as well as computing the nearest neighbors search.
+KD-Trees do not scale up well with the dimension of the space, whereas LSH returns only approximate answers.\\
+In this report we present a variation of the Compressed Cover Tree data structure \cite{EK24} and study it from the point of view of exact nearest-neighbor search.
+We describe the main invariants of the structure, the algorithms used to build and maintain it, and the exact search procedure used to answer nearest-neighbor queries.
 The structure does not suffer from the "curse of dimensionality", and requires $\bigO(n)$ space.
-The CCT associates nodes with their children only if certain geometric conditions are met, which allows for update and query time in $\bigO(\Delta)$, where $\Delta$ is the aspect ration of $R$.
-The algorithms are studied with a beyond worst-case approach, parametrizing the analysis using the doubling dimension $D$ of the host metric space.    
+The CCT associates nodes with their children only if certain geometric conditions are met, which allows for compact storage and efficient pruning during search.
+The analysis is carried out using the doubling dimension $\ddim$ of the host metric space, rather than the expansion constant of the reference set.    
 \end{abstract}
 
 \input{sections/introduction}
@@ -55,7 +66,7 @@ The algorithms are studied with a beyond worst-case approach, parametrizing the 
 
 \input{sections/search}
 
-\input{sections/implementation}
+%\input{sections/implementation}
 
 \input{sections/conclusions}
 
