@@ -1,7 +1,7 @@
 \section{Introduction}\label{sec:intro}
 
 Give a reference set $R$ in an ambient metric space $(\Universe, d)$, the $k$-nearest neighbors search problem consists in finding the set of all points in $R$ that are among the $k \geq 1$ closest to a given query point $q \in \Universe$.
-The generality of the problem makes it of high interest for multiple applications, for example:
+The generality of the problem makes it of high interest for multiple applications, just to list a few:
 \begin{itemize}
     \item \textbf{Information retrieval}: retrieval of resources that best match a given query.
     \item \textbf{Plagiarism detection}: identify documents with similar structure.
@@ -21,7 +21,7 @@ However, they suffer significantly from the "curse of dimensionality": as the nu
 Another popular approach is Locality-Sensitive Hashing (LSH), which uses hash functions to map nearby points into the same "buckets" with high probability.
 While LSH is very fast and can handle high-dimensional data, it is a probabilistic method, meaning it may not always return the true nearest neighbors, and improving its precision usually requires more space to store additional hash tables.\\
 
-In this report we study a variation of the Compressed Cover Tree tailored to exact nearest-neighbor search.
+In this report we study a variation of the Compressed Cover Tree tailored to exact nearest neighbor search.
 The structure remains compact, but the analysis is carried out in a metric setting through the doubling dimension of the host space.
 
 
@@ -35,17 +35,17 @@ Given a set $X \subseteq \Universe$, we denote $B_X(p, r) = B(p, r) \cap X$.
 
 \begin{defn}[Expansion constant $c(R)$]
     Let $R \neq \emptyset$ be a finite subset of the metric space $(\Universe, d)$.\\
-    The \textbf{expansion constant} $c(R)$ is the smallest value $c$ such that
+    The \textbf{expansion constant} $c(R)$ is the smallest value $c$ such that for all $p \in \Universe$ and $r > 0$
     \[
         \frac{\card{B_R(p, 2r)}}{\card{B_R(p, r)}} \leq c
-        \tag*{$\forall p \in \Universe, r > 0$}
+        %\tag*{$\forall p \in \Universe, r > 0$}
     \]
 \end{defn}
 
 In the algorithms of the Cover Tree we consider a number of points of $R$ that are in a ball of radius $r>0$ around a given $q \in \Universe$.
-The expansion constant is a measure of how many times at most the number of points taken in consideration can increase, if $r$ is doubled. 
+The expansion constant is a measure of how many times at most the number of points taken in consideration can increase/decrease, if $r$ is doubled/halved.
 By parametrizing the analysis using $c(R)$ it can be proved that the time complexity of many algorithms is in the order of $c(R)^{\bigO(1)} \log n$.
-While not strictly dependent on the size of $R$, but rather on the distribution of its points, the parameter is highly sensitive to variations and can increase up to $c(R) = n$ with a single outlier.
+While not strictly dependent on the size of $R$, but rather on the distribution of its points, this parameter is highly sensitive to variations and can increase up to $c(R) = n$ with a single outlier.
 
 
 \subsection{The doubling dimension}
@@ -107,13 +107,13 @@ Theorem \ref{thm:ddbound} also gives us an interesting result about the aspect r
     The \textbf{aspect ratio} $\Delta$ of $R$ is defined as $\Delta = \frac{d_{\max}}{d_{\min}}$
 \end{defn}
 
-By viewing $R$ as a $d_{\min}$-sparse set, and considering that it can always be enclodsed in an open ball of radius $t > d_{\max}$ centered at some point $p \in R$, since $\card R = \card{B_R(p, t)}$ we can apply the first bound of Theorem \ref{thm:ddbound} to obtain $\log_2(\card{R}) \leq \ceil{\log_2(2\frac{t}{d_{\min}})} \ddim$.
+By viewing $R$ as a $d_{\min}$-sparse set, and considering that it can always be enclodsed in an open ball of radius $t > d_{\max}$ centered at some point $p \in R$, since $n = \card R = \card{B_R(p, t)}$ we can apply the first bound of Theorem \ref{thm:ddbound} to obtain $\log_2 n \leq \ceil{\log_2(2\frac{t}{d_{\min}})} \ddim$.
 In the limit, when $t \rightarrow d_{\max}$, we obtain
 \[
-    1 + \ceil{\log_2(\Delta)} \geq \frac{\log_2(\card{R})}{\ddim}
+    1 + \ceil{\log_2(\Delta)} \geq \frac{\log_2 n}{\ddim}
 \]
-which can be equivalently expressed in terms of $\Delta$ as
+which can be expressed in terms of $\Delta$ as
 \[
-    \Delta \geq \frac{\sqrt[\ddim]{\card R}}{4}
+    \Delta \geq \frac{\sqrt[\ddim]{n}}{4}
 \]
-If $\Universe$ contains the median point $q$ between the two diametral points of $R$, and if we suppose that $d_{\max} \geq 2d_{\min}$, we can enclose $R \subseteq B(q, t)$ with $t > d_{\max}/2$ and refine the bound to $\Delta \geq \frac{\sqrt[\ddim]{\card R}}{2}$.
+In the case $\Universe = \mathbb{R}^m$ with the standard euclidian norm, then the space contains the median point $q$ between the two diametral points of $R$; if we also suppose that $d_{\max} \geq 2d_{\min}$, we can enclose $R \subseteq B(q, t)$ with $t > d_{\max}/2$ and apply the same logic to refine the bound to $\Delta \geq \frac{1}{2}\sqrt[\ddim]{n}$.

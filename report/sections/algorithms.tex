@@ -1,1 +1,62 @@
 \section{Building and maintaining the structure}
+
+% In this section we describe the algorithms used to build and maintain the structure of the Compressed Cover Tree.
+% In particular, we describe the insertion procedure, which is used to build the tree from scratch, and the deletion procedure, which allows us to remove points from the reference set while maintaining the invariants of the structure.
+
+\subsection{Utility functions}
+Next(Q, l) and Children(Q, l)
+% useful also for the search
+% \begin{defn}[Next]
+%     Given a CCT $\T$, a node $u \in \T$ and a level $l \leq \lvl{u}$
+%     \[
+%         \mathit{Next}(u,\, l) = \max_{\substack{q \in \children u \\ \lvl q < l}} \lvl{q}
+%         %\label*{-\infty \text{if} \children{u} = \emptyset}
+%     \]
+% \end{defn}
+% highest child (level) of $u$.
+% \begin{defn}[Children]
+    
+% \end{defn}
+
+\subsection{Insertion}
+% The insertion procedure described here supposes we have already built a CCT $\T$ for a reference set $R$, and we want to insert a new point $p \notin R$. Building a CCT from scratch can be done by inserting the points of $R$ one by one, starting from an empty tree.\\
+% The procedure is subdivided in two phases:
+% \begin{enumerate}
+%     \item we first iteratively descend the tree, starting from the root; at each iteration $i$ we consider a level $l_i$ and we build a set $Q_i$ of candidate ancestors of $p$ at level $l_i$
+%     The candidates are selected by considering the children of the candidates of the previous iteration, and checking if they satisfy the invariants of the structure with respect to $p$;
+%     \item once we have finished with the first phase, we ascend the tree revisiting the candidates of each level, stopping when we find a candidate that can be the parent of $p$ at the current level.
+% \end{enumerate}
+
+% \begin{algorithm}
+% \caption{insertPoint($p$, $\T$)}\label{alg:insert}
+% \begin{algorithmic}[1]
+%     \Require $\T$ built on set $R$, $p \notin R$
+%     \Ensure $\T'$ built on set $R \cup \{p\}$
+%     \If{$\T$ is empty}
+%         \State set $p$ as the root $r$ of $\T$
+%         \State \Return
+%     \EndIf
+%     \LineComment{Phase 1: descend the tree and build the candidate sets.}
+%     \State $i \leftarrow 0$
+%     \State $Q_0 \leftarrow \{r\}$
+%     \Comment{$r$ is the root of $\T$}
+%     \State $l_0 \leftarrow +\infty$
+%     \State $l_1 \leftarrow \Next{Q_0}{l_0}$
+%     \While{$l_{i+1} > -\infty$}
+%         \State $i \leftarrow i+1$
+%         \State $Q_i \leftarrow \{u \in \Children{Q_{i-1}}{l_i} \mid d(p, u) < 2^{l_i +1}\}$
+%         \State $l_{i+1} \leftarrow \Next{Q_i}{l_i}$
+%     \EndWhile
+%     \LineComment{Phase 2: ascend the tree to find the parent.}
+%     \State $q \leftarrow \arg\min_{u \in Q_i} d(p, u)$
+%     \While{$d(p, q) \geq 2^{l_i}$}
+%         \State $i \leftarrow i-1$
+%         \State $q \leftarrow \arg\min_{u \in Q_i} d(p, u)$
+%     \EndWhile
+%     \LineComment{Here $q$ is the parent of $p$.}
+%     \State $\parent{p} \leftarrow q$
+%     \State $\lvl{p} \leftarrow \lvlfunc{p}{q}$
+% \end{algorithmic}
+% \end{algorithm}
+
+\subsection{Removal (maybe?)}

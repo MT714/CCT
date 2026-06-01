@@ -5,24 +5,32 @@
 \usepackage{amsmath,amssymb,amsthm} % Math symbols
 \usepackage{graphicx} % Including images
 \usepackage[colorlinks=true, allcolors=blue]{hyperref} % Hyperlinks
-\usepackage[margin={2.5cm,3cm}]{geometry}
+\usepackage[margin={2.5cm,3cm}]{geometry} % Page margins
+\usepackage{algorithm} % Algorithm float
+\usepackage{algpseudocode} % Algorithmic environment
 
 % --- Utility ---
-\newcommand{\bigO}{\mathcal{O}}
-\newcommand{\Universe}{\mathcal{U}}
+\newcommand{\bigO}{\mathcal{O}} % Big O notation
+\newcommand{\Universe}{\mathcal{U}} % Universe of points
 
-\newcommand{\card}[1]{\left\lvert #1 \right\rvert}
-\newcommand{\ceil}[1]{\left\lceil #1 \right\rceil}
-\newcommand{\floor}[1]{\left\lfloor #1 \right\rfloor}
+\newcommand{\card}[1]{\left\lvert #1 \right\rvert} % Cardinality of a set
+\newcommand{\ceil}[1]{\left\lceil #1 \right\rceil} % Ceiling function
+\newcommand{\floor}[1]{\left\lfloor #1 \right\rfloor} % Floor function
+\newcommand{\lvlfunc}[2]{\floor{\log_2(d(#1, #2))}}
 
-\newcommand{\ddim}{\delta}
-\newcommand{\T}{\mathcal{T}}
-\newcommand{\LT}{\mathcal{L}(\T)}
+\newcommand{\ddim}{\delta} % Doubling dimension
+\newcommand{\T}{\mathcal{T}} % Cover Tree
+\newcommand{\LT}{\mathcal{L}(\T)} % Levels of the Cover Tree
 
-\newcommand{\lvl}[1]{l(#1)}
-\newcommand{\parent}[1]{\pi(#1)}
-\newcommand{\children}[1]{\mathit{children}(#1)}
-\newcommand{\point}[1]{\mathit{point}(#1)}
+\newcommand{\lvl}[1]{l(#1)} % Level of a node
+\newcommand{\parent}[1]{\pi(#1)} % Parent of a node
+\newcommand{\children}[1]{\mathit{children}(#1)} % Children of a node
+\newcommand{\point}[1]{\mathit{point}(#1)} % Point associated with a node
+
+\newcommand{\Children}[2]{\mathit{Children}(#1,\, #2)} % Children function
+\newcommand{\Next}[2]{\mathit{Next}(#1,\, #2)} % Next level function
+
+\newcommand{\LineComment}[1]{\Statex \hspace{\algorithmicindent}\textit{#1}} % Comment in algorithm
 
 % disable spacing warnings
 \hbadness=100000
@@ -51,8 +59,8 @@
 Given a reference set $R$ of $n$ points and a query point $q$ in a metric space, finding the exact nearest neighbors of $q$ in $R$ is a fundamental task for many applications, including clustering, information retrieval, recommendation systems, outlier detection, and others.
 Various data structures and techniques have been proposed in the past to solve the problem in sublinear time, most notably KD-Trees and Locality Sensitive Hashing.
 KD-Trees do not scale up well with the dimension of the space, whereas LSH returns only approximate answers.\\
-In this report we present a variation of the Compressed Cover Tree data structure \cite{EK24} and study it from the point of view of exact nearest-neighbor search.
-We describe the main invariants of the structure, the algorithms used to build and maintain it, and the exact search procedure used to answer nearest-neighbor queries.
+In this report we present a variation of the Compressed Cover Tree data structure \cite{EK24} and study it from the point of view of exact nearest neighbor search.
+We describe the main invariants of the structure, the algorithms used to build and maintain it, and the exact search procedure used to answer nearest neighbor queries.
 The structure does not suffer from the "curse of dimensionality", and requires $\bigO(n)$ space.
 The CCT associates nodes with their children only if certain geometric conditions are met, which allows for compact storage and efficient pruning during search.
 The analysis is carried out using the doubling dimension $\ddim$ of the host metric space, rather than the expansion constant of the reference set.    

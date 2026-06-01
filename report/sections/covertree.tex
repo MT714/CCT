@@ -4,7 +4,7 @@ The Cover Tree data structure built on a reference set $R$ is defined in terms o
 The conceptual implicit structure is infinite in size, but a reasonable implementation, such as the one initially proposed by Beygelzimer et al. \cite{BKL06}, requires only $\Theta(n)$ space.
 In this report we present a variation of the \textbf{Compressed Cover Tree} \cite{EK24} that keeps a single node per point.
 The resulting structure remains $\Theta(n)$ in size and is especially convenient for exact search because the pruning conditions can be stated directly on the stored levels.
-The formulation used here relies on open balls to keep the geometric inequalities simple, but the underlying ideas are the same as in the original Cover Tree.
+The formulation used here relies on open balls to keep some inequalities and equations cleaner, but the underlying ideas are the same as in the original Cover Tree.
 
 
 \subsection{Implicit Cover Tree}
@@ -106,7 +106,7 @@ Before defining and bounding the height of a CCT, we discuss the levels assigned
 \begin{theo}[The level is fixed]\label{thm:lvlfunc}
     Let $\T$ be a CCT built on the reference set $R$.\\
     Then, the level of any point $p \in R^*$ is a \textbf{function of distance} from his parent:
-    \[\lvl p = \floor{\log_2(d(p, \parent{p}))}\]
+    \[\lvl p = \lvlfunc{p}{\parent{p}}\]
     and is thus not freely assignable.
 \end{theo}
 \begin{proof}
@@ -124,7 +124,7 @@ Before defining and bounding the height of a CCT, we discuss the levels assigned
         \lvl{p} \leq \log_2 d(p, \parent{p})
         \tag{2}
     \]
-    By taking in consideration the fact that the level of a node is an integer, $\lvl p = \floor{\log_2(d(p, \parent{p}))}$ is the unique value that satisfies both (1) and (2).
+    By taking in consideration the fact that the level of a node is an integer, $\lvl p = \lvlfunc{p}{\parent{p}}$ is the unique value that satisfies both (1) and (2).
 \end{proof}
 
 The height of a CCT is nothing but the number of unique levels its point, root excluded.
@@ -161,4 +161,4 @@ We now derive a bound on the height of the tree in terms of the aspect ratio of 
             &= 1 + \ceil{\log_2(\Delta)}
     \end{align*}
 \end{proof}
-It's interesting to notice that this upper bound is the same as the one developed at the end of Section \ref{sec:intro}, meaning that it cannot be tighter that $\frac{\log_2(\card{R})}{\ddim}$.
+It's interesting to notice that this upper bound is the same as the one developed at the end of Section \ref{sec:intro}, meaning that it cannot be tighter that $\frac{1}{\ddim} \log_2 n$.
