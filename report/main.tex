@@ -57,7 +57,7 @@
 
 \begin{abstract}
 Given a reference set $R$ of $n$ points and a query point $q$ in a metric space, finding the exact nearest neighbors of $q$ in $R$ is a fundamental task for many applications, including clustering, information retrieval, recommendation systems, outlier detection, and others.
-Various data structures and techniques have been proposed in the past to solve the problem in sublinear time, most notably KD-Trees and Locality Sensitive Hashing.
+Various data structures and techniques have been proposed in the past to solve the problem in sublinear time, most notably KD-Trees and Locality-Sensitive Hashing.
 KD-Trees do not scale up well with the dimension of the space, whereas LSH returns only approximate answers.\\
 In this report we present a variation of the Compressed Cover Tree data structure \cite{EK24} and study it from the point of view of exact nearest neighbor search.
 We describe the main invariants of the structure, the algorithms used to build and maintain it, and the exact search procedure used to answer nearest neighbor queries.

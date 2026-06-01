@@ -1,17 +1,17 @@
 \section{Introduction}\label{sec:intro}
 
-Give a reference set $R$ in an ambient metric space $(\Universe, d)$, the $k$-nearest neighbors search problem consists in finding the set of all points in $R$ that are among the $k \geq 1$ closest to a given query point $q \in \Universe$.
+Given a reference set $R$ in an ambient metric space $(\Universe, d)$, the $k$-nearest neighbors search problem consists in finding the set of all points in $R$ that are among the $k \geq 1$ closest to a given query point $q \in \Universe$.
 The generality of the problem makes it of high interest for multiple applications, just to list a few:
 \begin{itemize}
     \item \textbf{Information retrieval}: retrieval of resources that best match a given query.
     \item \textbf{Plagiarism detection}: identify documents with similar structure.
     \item \textbf{Recommendation systems}: provide suggestions based on what similar users like.
-    \item \textbf{Classification}: calssify a record in a given dataset based on similarity to other records.
+    \item \textbf{Classification}: classify a record in a given dataset based on similarity to other records.
 \end{itemize}
 
 By finding all $k$ points closest to $q$ we mean the following: let $d_1 \leq d_2 \leq \dots \leq d_n$ be the distances from $q$ to the points in $R$, sorted in nondecreasing order.
 The $k$-nearest neighbors set of $q$ is $NN_k(q) = \{p \in R \mid d(p, q) \leq d_k\}$, and solving the $k$-nearest neighbors search consists in finding $NN_k(q)$.\\
-It's often acceptable to return any subset of the first $k$ points of $NN_k(q)$, disregarding eventual points at the same distance as the furthest point from $q$ in the set.
+It's often acceptable to return any subset of the first $k$ points of $NN_k(q)$, disregarding potential points at the same distance as the furthest point from $q$ in the set.
 By using a max-heap, it is easy to solve the problem in $\bigO(n \log k)$ time by scanning $R$.
 While simple, this algorithm has unacceptable performance for big reference sets $R$; it is also worth noting that the $\bigO(\cdot)$ notation hides any complexity related to the computation of the distance function, which for Euclidean space is linear in the dimension of the space.
 Various data structures have thus been proposed to solve the problem in sublinear time.\\
@@ -59,7 +59,7 @@ This parameter expresses a concept that is similar (although not equal) to the e
         B(p, 2r) \subseteq \bigcup_{i = 1}^c B(p_i, r)
         \tag*{$\forall p \in \Universe, r > 0$}
     \]
-    The \textbf{doubling dimenstion} $\ddim$ is defined as $\ddim = \log_2 C$.
+    The \textbf{doubling dimension} $\ddim$ is defined as $\ddim = \log_2 C$.
 \end{defn}
 
 \begin{remark}
@@ -67,7 +67,7 @@ This parameter expresses a concept that is similar (although not equal) to the e
 \end{remark}
 
 The doubling constant $C$ is the minimum number of (open) balls of radius $r$ required to fully cover a ball of size $2r$, whereas the doubling dimension is defined such that $C = 2^{\ddim}$.
-The doubling dimension captures the concept of "volume" growth, and has some interesting properties, some of wich we report here from \cite{KL04}:
+The doubling dimension captures the concept of "volume" growth, and has some interesting properties, some of which we report here from \cite{KL04}:
 \begin{itemize}
     \item For $\Universe = \mathbb{R}^m$ with any distance function, $\ddim = \Theta(m)$.
     \item For $\Universe_1 \subseteq \Universe_2$ with the same distance function, $\ddim_1 \leq \ddim_2$.
@@ -97,7 +97,7 @@ The following theorem relates $r$-sparse sets and the doubling dimension.
     After $k = \ceil{\log_2{2\frac{t}{r}}}$ iterations, each of these (open) balls has radius $\leq r/2$ and can thus contain at most one point of $X$.
 \end{proof}
 
-This result will be used extensively in the following sections, as it can bound the number of considered nodes of the tree in terms of the $\ddim$.\\
+This result will be used extensively in the following sections, as it can bound the number of considered nodes of the tree in terms of $\ddim$.\\
 Theorem \ref{thm:ddbound} also gives us an interesting result about the aspect ratio of the reference set $R$.
 
 \begin{defn}[Aspect ratio]
@@ -107,7 +107,7 @@ Theorem \ref{thm:ddbound} also gives us an interesting result about the aspect r
     The \textbf{aspect ratio} $\Delta$ of $R$ is defined as $\Delta = \frac{d_{\max}}{d_{\min}}$
 \end{defn}
 
-By viewing $R$ as a $d_{\min}$-sparse set, and considering that it can always be enclodsed in an open ball of radius $t > d_{\max}$ centered at some point $p \in R$, since $n = \card R = \card{B_R(p, t)}$ we can apply the first bound of Theorem \ref{thm:ddbound} to obtain $\log_2 n \leq \ceil{\log_2(2\frac{t}{d_{\min}})} \ddim$.
+By viewing $R$ as a $d_{\min}$-sparse set, and considering that it can always be enclosed in an open ball of radius $t > d_{\max}$ centered at some point $p \in R$, since $n = \card R = \card{B_R(p, t)}$ we can apply the first bound of Theorem \ref{thm:ddbound} to obtain $\log_2 n \leq \ceil{\log_2(2\frac{t}{d_{\min}})} \ddim$.
 In the limit, when $t \rightarrow d_{\max}$, we obtain
 \[
     1 + \ceil{\log_2(\Delta)} \geq \frac{\log_2 n}{\ddim}
@@ -116,4 +116,4 @@ which can be expressed in terms of $\Delta$ as
 \[
     \Delta \geq \frac{\sqrt[\ddim]{n}}{4}
 \]
-In the case $\Universe = \mathbb{R}^m$ with the standard euclidian norm, then the space contains the median point $q$ between the two diametral points of $R$; if we also suppose that $d_{\max} \geq 2d_{\min}$, we can enclose $R \subseteq B(q, t)$ with $t > d_{\max}/2$ and apply the same logic to refine the bound to $\Delta \geq \frac{1}{2}\sqrt[\ddim]{n}$.
+In the case $\Universe = \mathbb{R}^m$ with the standard Euclidean norm, then the space contains the median point $q$ between the two diametral points of $R$; if we also suppose that $d_{\max} \geq 2d_{\min}$, we can enclose $R \subseteq B(q, t)$ with $t > d_{\max}/2$ and apply the same logic to refine the bound to $\Delta \geq \frac{1}{2}\sqrt[\ddim]{n}$.

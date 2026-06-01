@@ -10,10 +10,10 @@ The formulation used here relies on open balls to keep some inequalities and equ
 \subsection{Implicit Cover Tree}
 
 A Cover Tree $\T$ is a conceptually infinite tree structure built on top of $R$, where each node $u$ of the tree is associated with a unique point $\point u \in R$.
-It is a hierarchical structure, in the sense that each node is associated with a level $l \in \mathbb Z$, and all the nodes at level $l$ have specific geometric properties that relate them to the nodes ad adjacent levels.
+It is a hierarchical structure, in the sense that each node is associated with a level $l \in \mathbb Z$, and all the nodes at level $l$ have specific geometric properties that relate them to the nodes at adjacent levels.
 We will give a formal definition of the structure in this section, but the main idea is that each level of the tree contains a $2^l$-sparse subset of $R$, and each point in a level is associated with a parent in the upper level, which is closer than $2^{l+1}$.\\
 We will refer to the level of a node $u$ as $\lvl u$ and to its parent as $\parent u$, and when talking about distances between nodes, we will always mean the distance between the points associated with those nodes $d(u, v) = d(\point u, \point v)$.\\
-We call \textbf{cover set} the set of all nodes at level $l$ as $\T_l = \{u \in \T \mid \lvl u = l\}$ and the corresponding set of points as $\mathit{points}(\T_l) \in R$.
+We call \textbf{cover set} the set of all nodes at level $l$ as $\T_l = \{u \in \T \mid \lvl u = l\}$ and the corresponding set of points as $\mathit{points}(\T_l) \subseteq R$.
 
 
 \begin{defn}[Cover Tree]
@@ -27,8 +27,8 @@ We call \textbf{cover set} the set of all nodes at level $l$ as $\T_l = \{u \in 
 
 Let's unpack the definition.
 The \textit{nesting} property implies that any point appearing at level $l$ must also appear in all lower levels.
-The \textit{covering} property describes the relation between a node and its parent associated with the upper level. Note that in many cases the parent of a node $u$ is associated with the same point as $u$ itself, but this is not always the case. When this happens, we say that $u$ is a \textbf{self child} of its parent, and the parent-child relation is trivial. When the parent is associated with a different point, then $l$ is the first level at wich that $\point u$ appears, and must then reappear in all lower levels as well.
-The \textit{separation} property tells us that each cover set $T_l$ is a $2^l$-sparse set.\\
+The \textit{covering} property describes the relation between a node and its parent associated with the upper level. Note that in many cases the parent of a node $u$ is associated with the same point as $u$ itself, but this is not always the case. When this happens, we say that $u$ is a \textbf{self child} of its parent, and the parent-child relation is trivial. When the parent is associated with a different point, then $l$ is the first level at which $\point u$ appears, and must then reappear in all lower levels as well.
+The \textit{separation} property tells us that each cover set $\T_l$ is a $2^l$-sparse set.\\
 \par
 A realistic implementation avoids storing a node for every level, as it would require an infinite amount of memory.
 We can simply store a node only when it has more than one child in the implicit tree, meaning it has a child other than the self child.
@@ -39,7 +39,7 @@ This is the original approach used by Beygelzimer et al. \cite{BKL06} and it can
 
 The main goal behind the \textbf{Compressed Cover Tree} (CCT) is to reduce the number of nodes associated with each point of $R$ while preserving the geometric properties that allow for efficient search, thus keeping the same time complexity in the corresponding algorithms.
 The CCT has vertex set $R$, thus making the node-point association bijective. We will hence use the terms "node" and "point" interchangeably when talking about the structure, and we will refer to the point associated with a node $u$ simply as $u$ itself.\\
-The level of a point $u$ in a CCT denotes only the first level at which $u$ appears, and the parent-child relation is defined only between points that are explicitly stored in the structure. In order to maintain the same geometric meaning, we will redifine the cover set of the level $l$ as $\T_l = \{u \in R \mid \lvl u \geq l\}$.\\
+The level of a point $u$ in a CCT denotes only the first level at which $u$ appears, and the parent-child relation is defined only between points that are explicitly stored in the structure. In order to maintain the same geometric meaning, we will redefine the cover set of the level $l$ as $\T_l = \{u \in R \mid \lvl u \geq l\}$.\\
 The tree will have root $r \in R$; for convenience we denote the set of points excluding the root as $R^* = R \setminus \{r\}$, and we will say that the root has level $\lvl r = +\infty$ and no parent.
 
 
@@ -70,14 +70,14 @@ Even more useful is the concept of lower subtree of $p$ for level $l \leq \lvl p
         \T(p, l) = \T(p) \setminus \bigcup_{\substack{q \in \children p \\ \lvl q \geq l}} \T(q)
     \]
 \end{defn}
-Notice that the root of a lower subtree $\T(p, l)$ is still $p$, but all its descendant have level strictly less than $l$; we can thus consider the level of $p$ to be $l$ for the purpose of the geometric properties of the lower subtree, while the rest of the tree remains unchanged.\\
+Notice that the root of a lower subtree $\T(p, l)$ is still $p$, but all its descendants have level strictly less than $l$; we can thus consider the level of $p$ to be $l$ for the purpose of the geometric properties of the lower subtree, while the rest of the tree remains unchanged.\\
 Directly from the definition of the CCT we can derive the following properties, which will be useful for the algorithms and their analysis.
 \begin{lemma}\label{lemma:childdist}
     Let $\T$ be a CCT built on $R$, and consider a point $p \in R$.\\
     Then $\forall q \in \children p$, we have $d(p, q) < 2^{\lvl p}$.
 \end{lemma}
 \begin{proof}
-    By applying both the \textit{covering} and the \textit{consistency} properties it's easy to see that $d(p, q) = d(q, \parent q) < 2^{\lvl q + 1} \leq 2^{\lvl p}$, thus the thesis holds.
+    By applying both the \textit{covering} and the \textit{consistency} properties it's easy to see that $d(p, q) = d(q, \parent q) < 2^{\lvl q + 1} \leq 2^{\lvl p}$.
 \end{proof}
 
 Lemma \ref{lemma:childdist} states that the children of $p$ are completely contained in the open ball $B(p, 2^{\lvl p})$, we can extend this line of reasoning to the whole lower subtree $\T(p, l)$ for any $l \leq \lvl p$.
@@ -86,7 +86,7 @@ Lemma \ref{lemma:childdist} states that the children of $p$ are completely conta
     Then $\forall q \in \T(p, l)$, we have $d(p, q) < 2^{l +1}$.
 \end{theo}
 \begin{proof}
-    Since q is in the subtree of $p$, there is a descending path $p = u_0, u_1, \dots, u_k = q$ such that $u_{i+1} \in \children{u_i}$ for all $0 \leq i < k$.
+    Since $q$ is in the subtree of $p$, there is a descending path $p = u_0, u_1, \dots, u_k = q$ such that $u_{i+1} \in \children{u_i}$ for all $0 \leq i < k$.
     Also, by construction of the lower subtree, we can consider point $p = u_0$ to have level $l$ and thus, by \textit{consistency}, $l = \lvl{u_0} > \lvl{u_1} > \dots > \lvl{u_k}$ and $\lvl{u_i} \leq l-i$.
     By applying the triangle inequality to the path of nodes and Lemma \ref{lemma:childdist} we have
     \[
@@ -105,7 +105,7 @@ Another key ingredient to the analysis of the algorithms discussed further on is
 Before defining and bounding the height of a CCT, we discuss the levels assigned to a point of the tree.
 \begin{theo}[The level is fixed]\label{thm:lvlfunc}
     Let $\T$ be a CCT built on the reference set $R$.\\
-    Then, the level of any point $p \in R^*$ is a \textbf{function of distance} from his parent:
+    Then, the level of any point $p \in R^*$ is a \textbf{function of distance} from its parent:
     \[\lvl p = \lvlfunc{p}{\parent{p}}\]
     and is thus not freely assignable.
 \end{theo}
@@ -127,7 +127,7 @@ Before defining and bounding the height of a CCT, we discuss the levels assigned
     By taking in consideration the fact that the level of a node is an integer, $\lvl p = \lvlfunc{p}{\parent{p}}$ is the unique value that satisfies both (1) and (2).
 \end{proof}
 
-The height of a CCT is nothing but the number of unique levels its point, root excluded.
+The height of a CCT is nothing but the number of unique levels of its points, root excluded.
 
 \begin{defn}[Level set and height]
     Let $\T$ be a CCT built on the reference set $R$.\\
@@ -141,11 +141,11 @@ Note that the root level is not an element of the level set $\LT$, whereas the b
 We now derive a bound on the height of the tree in terms of the aspect ratio of the reference set.
 \begin{lemma}[$l_{\min}$ is unique]
     Let $\T$ be a CCT built on the reference set $R$.\\
-    Then $l_{\min} = \floor{log_2(d_{\min})}$.
+    Then $l_{\min} = \floor{\log_2(d_{\min})}$.
 \end{lemma}
 \begin{proof}
-    By Theorem \ref{thm:lvlfunc}, $l_{\min} \geq \floor{log_2(d_{\min})}$.
-    Since $T_{l_{\min}} = R$, by the \textit{separation} condition we have that $d_{\min} \geq 2^{l_{\min}}$, which implies $l_{\min} \leq \floor{log_2(d_{\min})}$; thus the thesis.
+    By Theorem \ref{thm:lvlfunc}, $l_{\min} \geq \floor{\log_2(d_{\min})}$.
+    Since $\T_{l_{\min}} = R$, by the \textit{separation} condition we have that $d_{\min} \geq 2^{l_{\min}}$, which implies $l_{\min} \leq \floor{\log_2(d_{\min})}$.
 \end{proof}
 
 \begin{theo}[Height bound]
@@ -153,12 +153,12 @@ We now derive a bound on the height of the tree in terms of the aspect ratio of 
     Then $\card{\LT} \leq 1 + \ceil{\log_2(\Delta)}$.
 \end{theo}
 \begin{proof}
-    By Theorem \ref{thm:lvlfunc} and the previous Lemma, we have that $l_{\max} \leq 1 + \floor{log_2(d_{\max})}$ and $l_{\min} = \floor{log_2(d_{\min})}$. Then
+    By Theorem \ref{thm:lvlfunc} and the previous Lemma, we have that $l_{\max} \leq 1 + \floor{\log_2(d_{\max})}$ and $l_{\min} = \floor{\log_2(d_{\min})}$. Then
     \begin{align*}
         \card{\LT} &\leq l_{\max} - l_{\min}\\
-            &\leq 1 + \floor{log_2(d_{\max})} - \floor{log_2(d_{\min})}\\
-            &\leq 1 + \ceil{log_2(d_{\max}) - \log_2(d_{\min})}\\
+            &\leq 1 + \floor{\log_2(d_{\max})} - \floor{\log_2(d_{\min})}\\
+            &\leq 1 + \ceil{\log_2(d_{\max}) - \log_2(d_{\min})}\\
             &= 1 + \ceil{\log_2(\Delta)}
     \end{align*}
 \end{proof}
-It's interesting to notice that this upper bound is the same as the one developed at the end of Section \ref{sec:intro}, meaning that it cannot be tighter that $\frac{1}{\ddim} \log_2 n$.
+It's interesting to notice that this upper bound is the same as the one developed at the end of Section \ref{sec:intro}, meaning that it cannot be tighter than $\frac{1}{\ddim} \log_2 n$.
