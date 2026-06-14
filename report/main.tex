@@ -3,11 +3,12 @@
 % --- Packages ---
 \usepackage[utf8]{inputenc} % Encoding
 \usepackage{amsmath,amssymb,amsthm} % Math symbols
+\usepackage{mathtools} % Branching formulas
 \usepackage{graphicx} % Including images
 \usepackage[colorlinks=true, allcolors=blue]{hyperref} % Hyperlinks
 \usepackage[margin={2.5cm,3cm}]{geometry} % Page margins
 \usepackage{algorithm} % Algorithm float
-\usepackage{algpseudocode} % Algorithmic environment
+\usepackage{algpseudocodex} % Algorithmic environment
 
 % --- Utility ---
 \newcommand{\bigO}{\mathcal{O}} % Big O notation
@@ -29,8 +30,6 @@
 
 \newcommand{\Children}[2]{\mathit{Children}(#1,\, #2)} % Children function
 \newcommand{\Next}[2]{\mathit{Next}(#1,\, #2)} % Next level function
-
-\newcommand{\LineComment}[1]{\Statex \hspace{\algorithmicindent}\textit{#1}} % Comment in algorithm
 
 % disable spacing warnings
 \hbadness=100000
