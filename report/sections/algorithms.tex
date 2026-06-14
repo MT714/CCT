@@ -5,7 +5,7 @@ In particular, we describe the insertion procedure, which is used to build the t
 
 \subsection{Utility functions}
 We first introduce two functions: $\Next{Q}{l}$ and $\Children{Q}{l}$.
-The first one returns the next level of the tree we have to explore after level $l$, and the second will return all the nodes at that new level that are children of what we are considering at the current level $l$.
+The first one returns the next level of the tree we have to explore after level $l$, and the second will return all the nodes at a level $l$ that are children of the points in $Q$.
 \begin{defn}[Next]
     Given a CCT $\T$, a node $q \in \T$ and a level $l \leq \lvl{q}$, the function
     \[
@@ -25,25 +25,25 @@ The first one returns the next level of the tree we have to explore after level 
         \end{dcases}
     \]
 \end{defn}
-It's helpful to notice that $\Next{q}{l}$ returns the highest level among all the levels of the nodes in the lower subtree $\T(p, l)$,
+It's helpful to notice that $\Next{q}{l}$ returns the highest level among all the levels of the nodes in the lower subtree $\T(q,\, l) \setminus \{q\}$.
 
 \begin{defn}[Children]
     Given a CCT $\T$, a node $q \in \T$ and a level $l \leq \lvl{q}$, the function
     \[
         \Children{Q}{l} = \bigcup_{q \in Q} \{u \in \children{q} \mid \lvl{u} = l\}
     \]
-    will return all the children of the point in $Q$ that are at level $l$.
+    will return all the children of the points in $Q$ that are at level $l$.
 \end{defn}
+
 
 Once we identify an appropriate level $l'$ with the function $\Next{Q}{l}$, we visit only the nodes $Q \cup \Children{Q}{l'}$ of that level.
 
 \subsection{Insertion}
 The insertion procedure described in Algorithm \ref{alg:insert} supposes we have already built a CCT $\T$ for a reference set $R$, and we want to insert a new point $p \notin R$. Building a CCT from scratch can be done by inserting the points of $R$ one by one, starting from an empty tree.\\
-The procedure is subdivided in two phases:
+The procedure is subdivided into two phases:
 \begin{enumerate}
-    \item we first iteratively descend the tree, starting from the root; at each iteration $i$ we consider a level $l_i$ and we build a set $Q_i$ of candidate ancestors of $p$ at level $l_i$
-    The candidates are selected by considering the children of the candidates of the previous iteration, and checking if they satisfy the invariants of the structure with respect to $p$ (Theorem \ref{thm:discdist});
-    \item once we have finished with the first phase, we ascend the tree revisiting the candidates of each level, stopping when we find a candidate that can be the parent of $p$ at the current level (Lemma \ref{lemma:childdist}).
+    \item We first iteratively descend the tree starting from the root. At each iteration $i$, we consider a level $l_i$ and build a set $Q_i$ of candidate ancestors of $p$ at level $l_i$. The candidates are selected by considering the children of the candidates from the previous iteration and checking if they satisfy the properties of the structure with respect to $p$ (Theorem \ref{thm:discdist}).
+    \item Once we have finished with the first phase, we ascend the tree revisiting the candidates of each level, stopping when we find a candidate that can be the parent of $p$ at the current level (Lemma \ref{lemma:childdist}).
 \end{enumerate}
 
 \begin{algorithm}
@@ -83,34 +83,53 @@ The procedure is subdivided in two phases:
 \end{algorithmic}
 \end{algorithm}
 
-To prove that the algorithm is correct, we introduce the following lemmas, wich will be helpful.
+To prove that the algorithm is correct, we introduce the following lemma.
 
 \begin{lemma} \label{lemma:QiAll}
     At every iteration $i$, the sets $Q_i$ contain every point $q \in \T_{l_i}$ with $d(p,\, q) < 2^{l_i +1}$.
 \end{lemma}
 \begin{proof}
-    We prove the lemma by induction.
-    In the base case the root $r$ is the only point in $\T_{+\infty}$ and $r \in Q_0$ by construction.
-    For $i > 0$, suppose that there is a node $q \in \T_{l_i}$ that has distance $d(p,\, q) < 2^{l_i +1}$ but that was not included in $Q_i$; we show that this is not possible.
-    For $q$ not to be in $Q_i$, it must be absent from $Q_{i-1} \cup C_i$ in line \ref{alg1:QiCondition}:
+    We prove the claim by induction on $i$.
+
+    Base case ($i=0$): by construction $Q_0=\{r\}$ and the root $r$ is the unique point in $\T_{+\infty}$, so the statement holds.
+
+    Inductive step: suppose the claim holds for index $i-1$. Let $q\in\T_{l_i}$ satisfy $d(p,q)<2^{l_i+1}$; we show $q\in Q_i$.
+    If $q\notin Q_i$ then $q\notin Q_{i-1}\cup C_i$ (see line \ref{alg1:QiCondition}). There are two cases:
+
     \begin{itemize}
-        \item if $\lvl{q} > l_i$ then $q$ must be in $Q_{i-1}$ by induction, since $d(p,\, q) < 2^{l_i +1} < 2^{l_{i-i} +1}$.
-        \item if $\lvl{q} = l_i$ then $q$ must be in $C_i$ beacuse by induction its parent must be in $Q_{i-1}$:
-            $d(p,\, \parent{q}) \leq d(p,\, q) + d(q,\, \parent{q}) < 2^{l_i +1} + 2^{l_i +1} = 2^{l_i +2} \leq 2^{l_{i-1} +1}$
+        \item If $\lvl{q}>l_i$, then since $l_{i-1}>l_i$ we have $2^{l_i+1}<2^{l_{i-1}+1}$, so $d(p,q)<2^{l_{i-1}+1}$. By the inductive hypothesis every point of $\T_{l_{i-1}}$ within distance $2^{l_{i-1}+1}$ of $p$ belongs to $Q_{i-1}$; thus $q\in Q_{i-1}$, a contradiction.
+
+        \item If $\lvl{q}=l_i$, then its parent $\parent{q}$ has level at least $l_{i-1}$ and thus belongs to $\T_{l_{i-1}}$. By the triangle inequality:
+        \[
+            d(p,\parent{q})
+                \leq d(p,q)+d(q,\parent{q})
+                < 2^{l_i+1}+2^{l_i+1}
+                = 2^{l_i+2}
+                \leq 2^{l_{i-1}+1}
+        \]
+        Hence $\parent{q}$ is at distance less than $2^{l_{i-1}+1}$ from $p$ and so, by the inductive hypothesis, $\parent{q}\in Q_{i-1}$. Therefore $q\in C_i$, again a contradiction.
     \end{itemize}
+
+    In both cases we reach a contradiction, so $q\in Q_i$ and the induction is complete.
 \end{proof}
 
 \begin{theo}[Correctness of Algorithm \ref{alg:insert}]
-    Algorithm \ref{alg:insert} correcly inserts a new point $p$ into the tree.
+    Algorithm \ref{alg:insert} correctly inserts a new point $p$ into the tree.
 \end{theo}
 \begin{proof}
-    Suppose $\T \neq \emptyset$ (the proof would otherwise be trivial).
-    When assigning $\lambda$ as the parent of $q$, we have to check that the three properties of the CCT are satisfied.
-    The level assigned to $q$ in line \ref{alg1:lvlfunc} uses the same function of distance of Theorem \ref{thm:lvlfunc}, automatically satisfying the \textit{covering} property. Moreover, the while loop of line \ref{alg1:loop} ensures that at some level $l_j$ the distance $d(p, \lambda) < 2^{l_j} \leq 2^{\lvl{\lambda}}$, meaning that line \ref{alg1:lvlfunc} also satisfies the \textit{consistency} property. Notice also how the loop always stops at most at $i = 0$, where the root will be the assigned parent.\\
-    In the first phase of the algorithm at every iteration $i$ we compute all levels $l_i \in \LT$ such that there's at least a point $q \in \T_{l_i}$ at distance $d(p,\, q) < 2^{l_i +1}$.
-    Lemma \ref{lemma:QiAll} guarantees that we are not missing any point near $p$. The last iteration could produce an empty set, but that does not change the argument.
-    In the second phase we visit all $Q_i$ in ascending order, hence when the condition at line \ref{alg1:loop} fails for some level $l_j$ we ensured that for all levels $l < l_j$ the \textit{separation} condition holds.
-    Since we are assigning to $p$ a level $\lvl{p} < l_j$ we conclude that the condition holds regardless of the value of $\lvl{p}$.
+    Assume $\T\neq\emptyset$ (the empty-tree case is trivial). Let the first phase produce candidate sets $Q_0,\dots,Q_t$ with associated levels $l_0>l_1>\dots>l_t$, where $Q_t$ is the last computed set (possibly empty). After the adjustment for an empty last set the second phase terminates at some index $j\le t$ with a chosen parent $\lambda\in Q_j$ satisfying
+    \[d(p,\lambda)<2^{l_j}.
+    \]
+
+    We verify the three CCT properties for inserting $p$ under $\lambda$.
+
+    \textbf{Covering.} The level $\lvl{p}$ assigned in line \ref{alg1:lvlfunc} is computed via the level-selection function of Theorem \ref{thm:lvlfunc}, so it guarantees the covering requirement relative to $\lambda$.
+
+    \textbf{Consistency.} The stopping condition of the second-phase loop ensures there exists $l_j\le\lvl{\lambda}$ with $d(p,\lambda)<2^{l_j}$; therefore the level assigned to $p$ in line \ref{alg1:lvlfunc} is consistent with $\lvl{\lambda}$.
+
+    \textbf{Separation.} Fix any level $l<l_j$ and any node $u\in\T_l$. By Lemma \ref{lemma:QiAll}, if $d(p,u)<2^{l+1}$ then $u$ would have been included in the candidate set $Q_l$ during the first phase. The second phase inspects candidates from lower to higher levels and did not stop at any such level $l$, hence no candidate at level $l$ satisfied the stopping inequality; consequently every node at level $l$ is at distance at least $2^{l+1}$ from $p$. This implies the required separation for all levels below $l_j$. Since the assigned level of $p$ is strictly smaller than $l_j$, the separation invariant is preserved.
+
+    Combining these properties shows that inserting $p$ as a child of $\lambda$ yields a valid CCT, so the algorithm is correct.
 \end{proof}
 
 \begin{theo}[Complexity of Algorithm \ref{alg:insert}]
