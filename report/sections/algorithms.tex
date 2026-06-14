@@ -39,7 +39,7 @@ It's helpful to notice that $\Next{q}{l}$ returns the highest level among all th
 Once we identify an appropriate level $l'$ with the function $\Next{Q}{l}$, we visit only the nodes $Q \cup \Children{Q}{l'}$ of that level.
 
 \subsection{Insertion}
-The insertion procedure described in Algorithm \ref{alg:insert} supposes we have already built a CCT $\T$ for a reference set $R$, and we want to insert a new point $p \notin R$. Building a CCT from scratch can be done by inserting the points of $R$ one by one, starting from an empty tree.\\
+The insertion procedure described in Algorithm \ref{alg:insert} supposes we have already built a CCT $\T$ for a reference set $R$, and we want to insert a new point $p \notin R$. Building a CCT from scratch can be done by inserting the points of $R$ one by one; we assume the first-point insertion is handled separately and therefore the procedure below requires $\T$ to be non-empty.
 The procedure is subdivided into two phases:
 \begin{enumerate}
     \item We first iteratively descend the tree starting from the root. At each iteration $i$, we consider a level $l_i$ and build a set $Q_i$ of candidate ancestors of $p$ at level $l_i$. The candidates are selected by considering the children of the candidates from the previous iteration and checking if they satisfy the properties of the structure with respect to $p$ (Theorem \ref{thm:discdist}).
@@ -49,12 +49,8 @@ The procedure is subdivided into two phases:
 \begin{algorithm}
 \caption{insertPoint($p$, $\T$)}\label{alg:insert}
 \begin{algorithmic}[1]
-    \Require $\T$ built on set $R$, $p \notin R$
+    \Require $\T$ built on set $R \neq \emptyset$, $p \notin R$
     \Ensure $\T'$ built on set $R \cup \{p\}$
-    \If {$\T$ is empty}
-        \State set $p$ as the root $r$ of $\T$
-        \State \Return
-    \EndIf
     \LComment{Phase 1: descend the tree and build the candidate sets.}
     \State $i \leftarrow 0$
     \State $Q_0 \leftarrow \{r\}$
@@ -117,7 +113,7 @@ To prove that the algorithm is correct, we introduce the following lemma.
     Algorithm \ref{alg:insert} correctly inserts a new point $p$ into the tree.
 \end{theo}
 \begin{proof}
-    Assume $\T\neq\emptyset$ (the empty-tree case is trivial). Let the first phase produce candidate sets $Q_0,\dots,Q_t$ with associated levels $l_0>l_1>\dots>l_t$, where $Q_t$ is the last computed set (possibly empty). After the adjustment for an empty last set the second phase terminates at some index $j\le t$ with a chosen parent $\lambda\in Q_j$ satisfying
+    Assume $\T\neq\emptyset$. Let the first phase produce candidate sets $Q_0,\dots,Q_t$ with associated levels $l_0>l_1>\dots>l_t$, where $Q_t$ is the last computed set (possibly empty). After the adjustment for an empty last set the second phase terminates at some index $j\le t$ with a chosen parent $\lambda\in Q_j$ satisfying
     \[d(p,\lambda)<2^{l_j}.
     \]
 
