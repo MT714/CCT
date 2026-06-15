@@ -49,8 +49,8 @@ The procedure is subdivided into two phases:
 \begin{algorithm}
 \caption{insertPoint($p$, $\T$)}\label{alg:insert}
 \begin{algorithmic}[1]
-    \Require $\T$ built on set $R \neq \emptyset$, $p \notin R$
-    \Ensure $\T'$ built on set $R \cup \{p\}$
+    \Require $\T$ built on set $R \neq \emptyset$, $p \notin R$.
+    \Ensure $\T'$ built on set $R \cup \{p\}$.
     \LComment{Phase 1: descend the tree and build the candidate sets.}
     \State $i \leftarrow 0$
     \State $Q_0 \leftarrow \{r\}$
@@ -146,4 +146,49 @@ To prove that the algorithm is correct, we introduce the following lemma.
     Since we perform $\bigO(\log \Delta)$ iterations, each processing at most $16^{\ddim}$ nodes, the total time complexity is $\bigO(16^{\ddim} \log \Delta)$.
 \end{proof}
 
-\subsection{Removal (maybe?)}
+\subsection{Removal}
+
+\begin{algorithm}
+\caption{removePoint($p$, $\T$)}\label{alg:remove}
+\begin{algorithmic}[1]
+    \Require $\T$ built on set $R \neq \emptyset$, $p \in R$.
+    \Ensure $\T'$ built on set $R \setminus \{p\}$.
+    \State $i \leftarrow 0$
+    \State $Q_0 \leftarrow \{r\}$
+    \Comment{$r$ is the root of $\T$.}
+    \State $l_0 \leftarrow +\infty$
+    \State $l_1 \leftarrow \Next{Q_0}{l_0}$
+    \State $l_{\text{end}} \leftarrow -\infty$
+    \If {$p = r \ \land \ \children{r} \neq \emptyset$}
+        \State $l_{\text{end}} \leftarrow \min_{q \in \children{r}} \lvl{q}$
+    \EndIf
+    \While {$l_{i+1} > l_{\text{end}}$}
+        \State $i \leftarrow i+1$
+        \State $C_i \leftarrow \Children{Q_{i-1}}{l_i}$
+        \State $Q_i \leftarrow \{q \in Q_{i-1} \cup C_i \mid d(p,\, q) < 2^{l_i +1}\}$ \label{alg2:QiCondition}
+        \If {$p \in C_i$ }
+            \State $l_{\text{end}} \leftarrow \min_{q \in \children{p}} \lvl{q}$
+        \EndIf
+        \State $l_{i+1} \leftarrow \Next{Q_i}{l_i}$
+    \EndWhile
+    \If {$p = r \ \land \ \children{r} \neq \emptyset$}
+        \State Chose any $r' \in \Children{r}{l_1}$ as the new root of $\T'$ and detach it from $r$.
+    \EndIf
+    \State $R_{i+1} \leftarrow \Children{p}{l_{i+1}}$
+    \Comment{$l_{i+1} = l_{\text{end}}$}
+    \While {$i \geq 0$}
+        \State $R_i \leftarrow \Children{p}{l_i}$
+        \ForAll {$q \in R_{i+1}$}
+            \State $\lambda \leftarrow \arg \min_{u \in R_i \cup Q_i \smallsetminus \{p\}} d(q, u)$
+            \If {$d(q, u) < 2^{l_i}$}
+                \State $\parent{q} \leftarrow \lambda$
+                \State $\lvl{q} \leftarrow \lvlfunc{q}{\lambda}$
+            \Else
+                \State $R_i \leftarrow R_i \cup \{q\}$
+            \EndIf
+        \EndFor
+        \State $i \leftarrow i-1$
+    \EndWhile
+    \State Remove p from  $\T$.
+\end{algorithmic}
+\end{algorithm}
