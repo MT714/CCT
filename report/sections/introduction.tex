@@ -10,40 +10,39 @@ The generality of the problem makes it of high interest for multiple application
 \end{itemize}
 
 By finding all $k$ points closest to $q$ we mean the following: let $d_1 \leq d_2 \leq \dots \leq d_n$ be the distances from $q$ to the points in $R$, sorted in nondecreasing order.
-The $k$-nearest neighbors set of $q$ is $NN_k(q) = \{p \in R \mid d(p, q) \leq d_k\}$, and solving the $k$-nearest neighbors search consists in finding $NN_k(q)$.\\
+The $k$-nearest neighbors set of $q$ is $NN_k(q) = \{p \in R \mid d(p, q) \leq d_k\}$, and solving the $k$-Nearest Neighbors problem consists in finding $NN_k(q)$.\\
 It's often acceptable to return any subset of the first $k$ points of $NN_k(q)$, disregarding potential points at the same distance as the furthest point from $q$ in the set.
 By using a max-heap, it is easy to solve the problem in $\bigO(n \log k)$ time by scanning $R$.
-While simple, this algorithm has unacceptable performance for big reference sets $R$; it is also worth noting that the $\bigO(\cdot)$ notation hides any complexity related to the computation of the distance function, which for Euclidean space is linear in the dimension of the space.
+While simple, this algorithm has unacceptable performance for big reference sets $R$; it is also worth noting that the $\bigO(\cdot)$ notation hides any complexity related to the computation of the distance function, which is, for the Euclidean space, linear in the dimension of the space.
 Various data structures have thus been proposed to solve the problem in sublinear time.\\
 For example, KD-trees partition the space using hyperplanes to create a hierarchical structure.
 In the best-case scenario, specifically in low-dimensional spaces with well-distributed data, KD-trees can reduce the query time to $\bigO(\log n)$.
-However, they suffer significantly from the "curse of dimensionality": as the number of dimensions increases, the algorithm ends up visiting a number of nodes that is exponential in the dimension of the host space, significantly degrading performance.\\
+However, they suffer significantly from the "curse of dimensionality": as the dimensionality of the space increases, the algorithm ends up visiting a number of nodes that is exponential in the dimension of the host space, significantly degrading performance.\\
 Another popular approach is Locality-Sensitive Hashing (LSH), which uses hash functions to map nearby points into the same "buckets" with high probability.
 While LSH is very fast and can handle high-dimensional data, it is a probabilistic method, meaning it may not always return the true nearest neighbors, and improving its precision usually requires more space to store additional hash tables.\\
 
-In this report we study a variation of the Compressed Cover Tree tailored to exact nearest neighbor search.
+In this report we study a variation of the Cover Tree \cite{BKL06} tailored to exact nearest neighbor search.
 The structure remains compact, but the analysis is carried out in a metric setting through the doubling dimension of the host space.
 
 
 \subsection{Previous work}
 
-Cover Trees were first proposed by Beygelzimer et al. \cite{BKL06}, building on the navigating-nets framework of Krauthgamer and Lee \cite{KL04}.\\
-Cover Trees were then refined into Compressed Cover Trees by Elkin and Kurlin \cite{EK24}, providing a lighter data structure and analyzing the complexity of the algorithms in terms of the \textbf{expansion constant $c(R)$}.\\
+Cover Trees were first proposed by Beygelzimer et al. \cite{BKL06}, building on the navigating-nets data structure proposed by Krauthgamer and Lee \cite{KL04}.\\
+Cover Trees were then refined into Compressed Cover Trees by Elkin and Kurlin \cite{EK24}, providing a lighter data structure and analyzing the complexity of the algorithms for finding the exact and $(1+\epsilon)$-approximate $k$-nearest neighbors in terms of the \textbf{expansion constant $c(R)$}.\\
 The present report follows the same structural idea but focuses on exact search and on complexity bounds expressed with the doubling dimension $\ddim$ of the metric space.\\
-For notational clarity, let the open ball of radius $r>0$ centered at a point $p \in \Universe$ be $B(p,r) = \{q \in R \mid d(p, q) < r\}$.
-Given a set $X \subseteq \Universe$, we denote $B_X(p, r) = B(p, r) \cap X$.
+For notational clarity, let the open ball of radius $r>0$ centered at a point $p \in \Universe$ be $B(p,r) = \{q \in \Universe \mid d(p, q) < r\}$.
+Given a set $S \subseteq \Universe$, we denote as $B_S(p, r) = B(p, r) \cap S$ the set of points of $S$ within distance $r$ from $p$.
 
 \begin{defn}[Expansion constant $c(R)$]
     Let $R \neq \emptyset$ be a finite subset of the metric space $(\Universe, d)$.\\
-    The \textbf{expansion constant} $c(R)$ is the smallest value $c$ such that for all $p \in \Universe$ and $r > 0$
+    The \textbf{expansion constant} $c(R)$ is the smallest value $c$ such that for all $p \in R$ and $r > 0$
     \[
         \frac{\card{B_R(p, 2r)}}{\card{B_R(p, r)}} \leq c
-        %\tag*{$\forall p \in \Universe, r > 0$}
     \]
 \end{defn}
 
-In the algorithms of the Cover Tree we consider a number of points of $R$ that are in a ball of radius $r>0$ around a given $q \in \Universe$.
-The expansion constant is a measure of how many times at most the number of points taken in consideration can increase/decrease, if $r$ is doubled/halved.
+In the algorithms of the Cover Tree we consider a number of points of $R$ that are in $B_R(q, r)$ for some radius $r > 0$.
+The expansion constant is a measure of how many times at most the number of points taken in consideration can increase/decrease when $r$ doubling/halving $r$.
 By parametrizing the analysis using $c(R)$ it can be proved that the time complexity of many algorithms is in the order of $c(R)^{\bigO(1)} \log n$.
 While not strictly dependent on the size of $R$, but rather on the distribution of its points, this parameter is highly sensitive to variations and can increase up to $c(R) = n$ with a single outlier.
 
@@ -51,54 +50,55 @@ While not strictly dependent on the size of $R$, but rather on the distribution 
 \subsection{The doubling dimension}
 
 The algorithms presented in this report will be analyzed using the \textbf{doubling dimension} of the metric space $(\Universe, d)$ \cite{BWCA18}.\\
-This parameter expresses a concept that is similar (although not equal) to the expansion constant, but is more consistent as it is a property of the space, and is thus independent from $R$.
+This parameter expresses a concept that is similar (although not equal) to the expansion constant, but is more consistent as it is a property of the ambient space, and is thus independent from $R$. The hope is that reference sets in a high-dimensional space may live in a manifold of low doubling dimension, making the analysis more meaningful.\\
+The doubling dimension is defined as follows.
 \begin{defn}[Doubling constant and doubling dimension]
-    Let $(\Universe, d)$ be a non-trivial metric space (containing at least two distinct points).
-    The \textbf{doubling constant} $C$ is the minimum number $c$ for which exist $p_1, \dots, p_c \in \Universe$ such that
-    \[
-        B(p, 2r) \subseteq \bigcup_{i = 1}^c B(p_i, r)
-        \tag*{$\forall p \in \Universe, r > 0$}
-    \]
-    The \textbf{doubling dimension} $\ddim$ is defined as $\ddim = \log_2 C$.
+    Let $(\Universe, d)$ be a metric space.\\
+    The \textbf{doubling constant} $D$ is the minimum number $c$ such that for any $p \in \Universe$ and $r > 0$, the ball $B(p, r)$ can be covered by at most $c$ balls of radius $r/2$.\\
+    The \textbf{doubling dimension} $\ddim$ is defined as $\ddim = \log_2 D$.
 \end{defn}
 
 \begin{remark}
-    By definition $C \geq 2$ and thus $\ddim \geq 1$.
+    By definition, any metric space with at least 2 distinct points has doubling constant $D \geq 2$ and thus doubling dimension $\ddim \geq 1$.
 \end{remark}
 
-The doubling constant $C$ is the minimum number of (open) balls of radius $r$ required to fully cover a ball of size $2r$, whereas the doubling dimension is defined such that $C = 2^{\ddim}$.
 The doubling dimension captures the concept of "volume" growth, and has some interesting properties, some of which we report here from \cite{KL04}:
 \begin{itemize}
-    \item For $\Universe = \mathbb{R}^m$ with any distance function, $\ddim = \Theta(m)$.
-    \item For $\Universe_1 \subseteq \Universe_2$ with the same distance function, $\ddim_1 \leq \ddim_2$.
-    \item For $\Universe = \bigcup_{i = 1}^m \Universe_i$ all with the same distance function, $\ddim \leq \max_i \ddim_i + \log m$.
+    \item For $\Universe = \mathbb{R}^m$ with the euclidian metric, $\ddim = \Theta(m)$.
+    \item For $\Universe_1 \subseteq \Universe_2$ with the same metric, $\ddim_1 \leq \ddim_2$.
+    \item For $\Universe = \bigcup_{i = 1}^m \Universe_i$ all with the same metric, $\ddim \leq \max_i \ddim_i + \log m$.
 \end{itemize}
 
-Another useful concept for our problem is the sparsity of a set.
-This captures the idea of having all points in a set at a minimum distance between one another.
+Another useful tool for analyzing our problem is the concept of an $r$-separated set.
+This captures the idea of the sparsity of the points in a certain set, and is defined as follows.
 
-\begin{defn}[$r$-sparse set]
-    A finite set $R \subseteq (\Universe, d)$ is said to be \textbf{$r$-sparse} if for all distinct $p, q \in R$ we have that $d(p, q) \geq r$.
+\begin{defn}[$r$-separated set]
+    A set $S \subseteq (\Universe, d)$ is said to be \textbf{$r$-separated} if for all distinct points $p, q \in S$ we have that $d(p, q) \geq r$.
 \end{defn}
 
-A Cover Tree is a data structure subdivided into levels, where each level $l \in \mathbb{Z}$ contains a $2^l$-sparse subset of $R$.
-The following theorem relates $r$-sparse sets and the doubling dimension.
+A Cover Tree is a data structure subdivided into levels, where each level $l \in \mathbb{Z}$ contains a $2^l$-separated subset of $R$.
+The following theorem relates $r$-separated sets and the doubling dimension.
 
 \begin{theo}\label{thm:ddbound}
-    Let $X$ be a $r$-sparse subset of $\Universe$ with doubling dimension $\ddim$.\\
+    Let $S$ be a $r$-separated subset of $\Universe$ with doubling dimension $\ddim$.\\
     Then for any $t \geq r$ and $p \in \Universe$ we have
     \[
-        \card{B_X(p, t)} \leq 2^{\ceil{\log_2(2\frac{t}{r})} \ddim} \leq (4\frac{t}{r})^{\ddim}
+        \card{B_S(p, t)} \leq 2^{\ceil{\log_2(2\frac{t}{r})} \ddim}
+        \begin{dcases}
+            = (2\frac{t}{r})^{\ddim} & \text{if } \frac{t}{r} \text{ is a power of 2}\\
+            \leq (4\frac{t}{r})^{\ddim} & \text{otherwise}
+        \end{dcases}
     \]
-    If $\frac{t}{r} = 2^k$ for some $k \in \mathbb{N}$, then the bound becomes $\leq (2\frac{t}{r})^{\ddim} = 2^{(k+1)\ddim}$
 \end{theo}
 \begin{proof}
-    By repeatedly applying the definition of doubling dimension $k \geq 0$ times, we can fully cover the ball $B_X(p, t)$ with $2^{k \ddim}$ balls of radius $\frac{t}{2^k}$.
-    After $k = \ceil{\log_2{2\frac{t}{r}}}$ iterations, each of these (open) balls has radius $\leq r/2$ and can thus contain at most one point of $X$.
+    By repeatedly applying the definition of doubling dimension $k \geq 0$ times, we can fully cover the ball $B_S(p, t)$ with $2^{k \ddim}$ balls of radius $\frac{t}{2^k}$.
+    After $k = \ceil{\log_2{2\frac{t}{r}}}$ iterations, each of these (open) balls has radius $\leq r/2$ and can thus contain at most one point of $S$, so by the pigeonhole principle $\card{B_S(p, t)} \leq 2^{k \ddim}$.
 \end{proof}
 
 This result will be used extensively in the following sections, as it can bound the number of considered nodes of the tree in terms of $\ddim$.\\
-Theorem \ref{thm:ddbound} also gives us an interesting result about the aspect ratio of the reference set $R$.
+
+\subsection{The aspect ratio}
+The analysis of the Cover Tree algorithms will also depend on the \textbf{aspect ratio} of the reference set $R$, which is defined as follows.
 
 \begin{defn}[Aspect ratio]
     Let $R$ be a finite subset of metric space, with $\card R \geq 2$. Then define
@@ -106,14 +106,23 @@ Theorem \ref{thm:ddbound} also gives us an interesting result about the aspect r
     \[  d_{\min} = \min_{\substack{p,q \in R \\ p \neq q}} d(p,q)\]
     The \textbf{aspect ratio} $\Delta$ of $R$ is defined as $\Delta = \frac{d_{\max}}{d_{\min}}$
 \end{defn}
+\begin{remark}
+    Since $R$ is finite, both $d_{\max}$ (the diameter of $R$) and $d_{\min}$ are well defined, and since $R$ has at least 2 points, $d_{\min} > 0$ and thus $\Delta \geq 1$.
+\end{remark}
 
-By viewing $R$ as a $d_{\min}$-sparse set, and considering that it can always be enclosed in an open ball of radius $t > d_{\max}$ centered at some point $p \in R$, since $n = \card R = \card{B_R(p, t)}$ we can apply the first bound of Theorem \ref{thm:ddbound} to obtain $\log_2 n \leq \ceil{\log_2(2\frac{t}{d_{\min}})} \ddim$.
-In the limit, when $t \rightarrow d_{\max}$, we obtain
-\[
-    1 + \ceil{\log_2(\Delta)} \geq \frac{\log_2 n}{\ddim}
-\]
-which can be expressed in terms of $\Delta$ as
-\[
-    \Delta \geq \frac{\sqrt[\ddim]{n}}{4}
-\]
-In the case $\Universe = \mathbb{R}^m$ with the standard Euclidean norm, then the space contains the median point $q$ between the two diametral points of $R$; if we also suppose that $d_{\max} \geq 2d_{\min}$, we can enclose $R \subseteq B(q, t)$ with $t > d_{\max}/2$ and apply the same logic to refine the bound to $\Delta \geq \frac{1}{2}\sqrt[\ddim]{n}$.
+Theorem \ref{thm:ddbound} also gives us an interesting result about the aspect ratio of the reference set $R$.
+
+\begin{theo} \label{thm:aspectratio}
+    Let $R$ be a finite subset of a metric space with doubling dimension $\ddim$, and let $\Delta$ be the aspect ratio of $R$ and $n = \card R$ its cardinality.
+    Then $\Delta \geq \frac{1}{4} n^\frac{1}{\ddim}$.
+\end{theo}
+\begin{proof}
+    By viewing $R$ as a $d_{\min}$-sparse set, and considering that it can always be enclosed in an open ball of radius $t > d_{\max}$ centered at any point $p \in R$, since $n = \card R = \card{B_R(p, t)}$ we can apply the first bound of Theorem \ref{thm:ddbound} to obtain $\log_2 n \leq \ceil{\log_2(2\frac{t}{d_{\min}})} \ddim$.
+    In the limit as $t \rightarrow d_{\max}$
+    \begin{itemize}
+        \item if $\Delta$ is not a power of 2 we have $\ceil{\log_2(\Delta)} \geq \frac{\log_2 n}{\ddim} -1$
+        \item if $\Delta$ is a power of 2, we have $\log_2(\Delta) \geq \frac{1}{\ddim}\log_2 n -2$
+    \end{itemize}
+    In any case,we can derive the claimed bound.
+\end{proof}
+

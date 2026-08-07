@@ -1,28 +1,21 @@
-\section{Building and maintaining the structure}
+\section{Building the structure}
 
-In this section we describe the algorithms used to build and maintain the structure of the Compressed Cover Tree.
-In particular, we describe the insertion procedure, which is used to build the tree from scratch, and the deletion procedure, which allows us to remove points from the reference set while maintaining the invariants of the structure.
+In this section we describe the algorithm used to build the structure of the Compressed Cover Tree.
+In particular, we introduce some utility functions used in this and the next sections, and we describe the insertion procedure, which can be also used to build the tree from scratch.
 
 \subsection{Utility functions}
 We first introduce two functions: $\Next{Q}{l}$ and $\Children{Q}{l}$.
 The first one returns the next level of the tree we have to explore after level $l$, and the second will return all the nodes at a level $l$ that are children of the points in $Q$.
+In the definitions below, we always suppose that the $\max$ function returns the value $-\infty$ if the considered set is empty.
 \begin{defn}[Next]
     Given a CCT $\T$, a node $q \in \T$ and a level $l \leq \lvl{q}$, the function
     \[
-        \Next{q}{l} =
-        \begin{dcases}
-            \max_{\substack{u \in \children q \\ \lvl u < l}} \lvl{u} & \text{if } \children q \neq \emptyset \\
-            -\infty & \text{if } \children q = \emptyset
-        \end{dcases}
+        \Next{q}{l} = \max_{\substack{u \in \children q \\ \lvl u < l}} \lvl{u}
     \]
-    returns the level of the highest child of $q$ lower than level $l$.\\
-    The function is extended to a set $Q$:
+    returns the level of the highest child of $q$ lower than level $l$ ($-\infty$ if $\children q = \emptyset$).\\
+    The function is extended to a set $Q$ ($-\infty$ if $Q = \emptyset$):
     \[
-        \Next{Q}{l} =
-        \begin{dcases}
-            \max_{q \in Q} \mathit{Next}(q,\, l) & \text{if } Q \neq \emptyset\\
-            -\infty & \text{if } Q = \emptyset
-        \end{dcases}
+        \Next{Q}{l} = \max_{q \in Q} \mathit{Next}(q,\, l)
     \]
 \end{defn}
 It's helpful to notice that $\Next{q}{l}$ returns the highest level among all the levels of the nodes in the lower subtree $\T(q,\, l) \setminus \{q\}$.
@@ -32,11 +25,16 @@ It's helpful to notice that $\Next{q}{l}$ returns the highest level among all th
     \[
         \Children{Q}{l} = \bigcup_{q \in Q} \{u \in \children{q} \mid \lvl{u} = l\}
     \]
-    will return all the children of the points in $Q$ that are at level $l$.
+    returns all the children of the points in $Q$ that are at level $l$.
 \end{defn}
 
 
 Once we identify an appropriate level $l'$ with the function $\Next{Q}{l}$, we visit only the nodes $Q \cup \Children{Q}{l'}$ of that level.
+
+\begin{defn}[Neighborhood]
+    Given a CCT $\T$ with root $r$ and a point $p \in \Universe$, the $c$-neighborhood of $p$ at level $l$ is the set
+    \[Q = B_{T_l}(p,\, c2^l) = \{q \in T_l \mid d(p,\, q) < c2^l\}\]
+\end{defn}
 
 \subsection{Insertion}
 The insertion procedure described in Algorithm \ref{alg:insert} supposes we have already built a CCT $\T$ for a reference set $R$, and we want to insert a new point $p \notin R$. Building a CCT from scratch can be done by inserting the points of $R$ one by one; we assume the first-point insertion is handled separately and therefore the procedure below requires $\T$ to be non-empty.
@@ -93,7 +91,11 @@ To prove that the algorithm is correct, we introduce the following lemma.
     If $q\notin Q_i$ then $q\notin Q_{i-1}\cup C_i$ (see line \ref{alg1:QiCondition}). There are two cases:
 
     \begin{itemize}
-        \item If $\lvl{q}>l_i$, then since $l_{i-1}>l_i$ we have $2^{l_i+1}<2^{l_{i-1}+1}$, so $d(p,q)<2^{l_{i-1}+1}$. By the inductive hypothesis every point of $\T_{l_{i-1}}$ within distance $2^{l_{i-1}+1}$ of $p$ belongs to $Q_{i-1}$; thus $q\in Q_{i-1}$, a contradiction.
+        \item If $\lvl{q}>l_i$, let $j<i$ be the largest index such that $l_j \geq \lvl{q}$. Then $q\in \T_{l_j}$, and since $l_j>l_i$ we have
+        \[
+            d(p,q)<2^{l_i+1}<2^{l_j+1}.
+        \]
+        By the induction hypothesis, $q\in Q_j$. From that point on, every later candidate set retains $q$, because the update rule only removes points that fail the current distance test and the thresholds $2^{l_t+1}$ decrease with $t$ while $d(p,q)$ stays below all of them. Hence $q\in Q_i$, a contradiction.
 
         \item If $\lvl{q}=l_i$, then its parent $\parent{q}$ has level at least $l_{i-1}$ and thus belongs to $\T_{l_{i-1}}$. By the triangle inequality:
         \[
@@ -145,50 +147,3 @@ To prove that the algorithm is correct, we introduce the following lemma.
 
     Since we perform $\bigO(\log \Delta)$ iterations, each processing at most $16^{\ddim}$ nodes, the total time complexity is $\bigO(16^{\ddim} \log \Delta)$.
 \end{proof}
-
-\subsection{Removal}
-
-\begin{algorithm}
-\caption{removePoint($p$, $\T$)}\label{alg:remove}
-\begin{algorithmic}[1]
-    \Require $\T$ built on set $R \neq \emptyset$, $p \in R$.
-    \Ensure $\T'$ built on set $R \setminus \{p\}$.
-    \State $i \leftarrow 0$
-    \State $Q_0 \leftarrow \{r\}$
-    \Comment{$r$ is the root of $\T$.}
-    \State $l_0 \leftarrow +\infty$
-    \State $l_1 \leftarrow \Next{Q_0}{l_0}$
-    \State $l_{\text{end}} \leftarrow -\infty$
-    \If {$p = r \ \land \ \children{r} \neq \emptyset$}
-        \State $l_{\text{end}} \leftarrow \min_{q \in \children{r}} \lvl{q}$
-    \EndIf
-    \While {$l_{i+1} > l_{\text{end}}$}
-        \State $i \leftarrow i+1$
-        \State $C_i \leftarrow \Children{Q_{i-1}}{l_i}$
-        \State $Q_i \leftarrow \{q \in Q_{i-1} \cup C_i \mid d(p,\, q) < 2^{l_i +1}\}$ \label{alg2:QiCondition}
-        \If {$p \in C_i$ }
-            \State $l_{\text{end}} \leftarrow \min_{q \in \children{p}} \lvl{q}$
-        \EndIf
-        \State $l_{i+1} \leftarrow \Next{Q_i}{l_i}$
-    \EndWhile
-    \If {$p = r \ \land \ \children{r} \neq \emptyset$}
-        \State Chose any $r' \in \Children{r}{l_1}$ as the new root of $\T'$ and detach it from $r$.
-    \EndIf
-    \State $R_{i+1} \leftarrow \Children{p}{l_{i+1}}$
-    \Comment{$l_{i+1} = l_{\text{end}}$}
-    \While {$i \geq 0$}
-        \State $R_i \leftarrow \Children{p}{l_i}$
-        \ForAll {$q \in R_{i+1}$}
-            \State $\lambda \leftarrow \arg \min_{u \in R_i \cup Q_i \smallsetminus \{p\}} d(q, u)$
-            \If {$d(q, u) < 2^{l_i}$}
-                \State $\parent{q} \leftarrow \lambda$
-                \State $\lvl{q} \leftarrow \lvlfunc{q}{\lambda}$
-            \Else
-                \State $R_i \leftarrow R_i \cup \{q\}$
-            \EndIf
-        \EndFor
-        \State $i \leftarrow i-1$
-    \EndWhile
-    \State Remove p from  $\T$.
-\end{algorithmic}
-\end{algorithm}

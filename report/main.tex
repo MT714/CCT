@@ -12,12 +12,12 @@
 
 % --- Utility ---
 \newcommand{\bigO}{\mathcal{O}} % Big O notation
-\newcommand{\Universe}{\mathcal{U}} % Universe of points
+\newcommand{\Universe}{\mathcal{X}} % Universe of points
 
 \newcommand{\card}[1]{\left\lvert #1 \right\rvert} % Cardinality of a set
 \newcommand{\ceil}[1]{\left\lceil #1 \right\rceil} % Ceiling function
 \newcommand{\floor}[1]{\left\lfloor #1 \right\rfloor} % Floor function
-\newcommand{\lvlfunc}[2]{\floor{\log_2 d(#1, #2)}}
+\newcommand{\lvlfunc}[2]{\floor{\log_2 d(#1,\, #2)}}
 
 \newcommand{\ddim}{\delta} % Doubling dimension
 \newcommand{\T}{\mathcal{T}} % Cover Tree
@@ -40,7 +40,7 @@
 \newtheorem*{remark}{Remark}
 
 % --- Metadata ---
-\title{A New Formulation of the Compressed Cover Tree and Complexity Analysis via Doubling Dimension}
+\title{An Overview of the Compressed Cover Tree and ComplexityAnalysis via Doubling Dimension}
 \author{
   Marco Tessari \\
   \small Scuola Ortogonale
@@ -60,7 +60,6 @@ Various data structures and techniques have been proposed in the past to solve t
 KD-Trees do not scale up well with the dimension of the space, whereas LSH returns only approximate answers.\\
 In this report we present a variation of the Compressed Cover Tree data structure \cite{EK24} and study it from the point of view of exact nearest neighbor search.
 We describe the main invariants of the structure, the algorithms used to build and maintain it, and the exact search procedure used to answer nearest neighbor queries.
-The structure does not suffer from the "curse of dimensionality", and requires $\bigO(n)$ space.
 The CCT associates nodes with their children only if certain geometric conditions are met, which allows for compact storage and efficient pruning during search.
 The analysis is carried out using the doubling dimension $\ddim$ of the host metric space, rather than the expansion constant of the reference set.    
 \end{abstract}
@@ -76,6 +75,10 @@ The analysis is carried out using the doubling dimension $\ddim$ of the host met
 %\input{sections/implementation}
 
 \input{sections/conclusions}
+
+%\appendix
+
+%\input{appendix/metric.tex}
 
 \nocite{*}
 \bibliographystyle{plain}
