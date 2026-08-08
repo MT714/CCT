@@ -117,7 +117,7 @@ Theorem \ref{thm:ddbound} also gives us an interesting result about the aspect r
     Then $\Delta \geq \frac{1}{4} n^\frac{1}{\ddim}$.
 \end{theo}
 \begin{proof}
-    By viewing $R$ as a $d_{\min}$-sparse set, and considering that it can always be enclosed in an open ball of radius $t > d_{\max}$ centered at any point $p \in R$, since $n = \card R = \card{B_R(p, t)}$ we can apply the first bound of Theorem \ref{thm:ddbound} to obtain $\log_2 n \leq \ceil{\log_2(2\frac{t}{d_{\min}})} \ddim$.
+    By viewing $R$ as a $d_{\min}$-separated set, and considering that it can always be enclosed in an open ball of radius $t > d_{\max}$ centered at any point $p \in R$, since $n = \card R = \card{B_R(p, t)}$ we can apply the first bound of Theorem \ref{thm:ddbound} to obtain $\log_2 n \leq \ceil{\log_2(2\frac{t}{d_{\min}})} \ddim$.
     In the limit as $t \rightarrow d_{\max}$
     \begin{itemize}
         \item if $\Delta$ is not a power of 2 we have $\ceil{\log_2(\Delta)} \geq \frac{\log_2 n}{\ddim} -1$

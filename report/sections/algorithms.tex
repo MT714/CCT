@@ -31,11 +31,6 @@ It's helpful to notice that $\Next{q}{l}$ returns the highest level among all th
 
 Once we identify an appropriate level $l'$ with the function $\Next{Q}{l}$, we visit only the nodes $Q \cup \Children{Q}{l'}$ of that level.
 
-\begin{defn}[Neighborhood]
-    Given a CCT $\T$ with root $r$ and a point $p \in \Universe$, the $c$-neighborhood of $p$ at level $l$ is the set
-    \[Q = B_{T_l}(p,\, c2^l) = \{q \in T_l \mid d(p,\, q) < c2^l\}\]
-\end{defn}
-
 \subsection{Insertion}
 The insertion procedure described in Algorithm \ref{alg:insert} supposes we have already built a CCT $\T$ for a reference set $R$, and we want to insert a new point $p \notin R$. Building a CCT from scratch can be done by inserting the points of $R$ one by one; we assume the first-point insertion is handled separately and therefore the procedure below requires $\T$ to be non-empty.
 The procedure is subdivided into two phases:
@@ -80,24 +75,25 @@ The procedure is subdivided into two phases:
 To prove that the algorithm is correct, we introduce the following lemma.
 
 \begin{lemma} \label{lemma:QiAll}
-    At every iteration $i$, the sets $Q_i$ contain every point $q \in \T_{l_i}$ with $d(p,\, q) < 2^{l_i +1}$.
+    At every iteration $i$, the sets $Q_i$ contains every point $q \in \T_{l_i}$ with $d(p,\, q) < 2^{l_i +1}$.
 \end{lemma}
 \begin{proof}
     We prove the claim by induction on $i$.
 
     Base case ($i=0$): by construction $Q_0=\{r\}$ and the root $r$ is the unique point in $\T_{+\infty}$, so the statement holds.
 
-    Inductive step: suppose the claim holds for index $i-1$. Let $q\in\T_{l_i}$ satisfy $d(p,q)<2^{l_i+1}$; we show $q\in Q_i$.
-    If $q\notin Q_i$ then $q\notin Q_{i-1}\cup C_i$ (see line \ref{alg1:QiCondition}). There are two cases:
+    Inductive step ($i \geq 1$): suppose the claim holds for all iterations $j<i$. Let $q\in\T_{l_i}$ satisfy $d(p,q)<2^{l_i+1}$.
+    Since at iteration $i$ we never included points at level strictly lower than $l_i$, we have two cases to consider:
 
     \begin{itemize}
-        \item If $\lvl{q}>l_i$, let $j<i$ be the largest index such that $l_j \geq \lvl{q}$. Then $q\in \T_{l_j}$, and since $l_j>l_i$ we have
+        \item If $\lvl{q}>l_i$, then consider the previous iteration with corresponding level $l_{i-1}$.\\
+        Since $l_{i-1} > l_i$ have that
         \[
-            d(p,q)<2^{l_i+1}<2^{l_j+1}.
+            d(p, q) < 2^{l_i +1} < 2^{l_{i-1} +1}
         \]
-        By the induction hypothesis, $q\in Q_j$. From that point on, every later candidate set retains $q$, because the update rule only removes points that fail the current distance test and the thresholds $2^{l_t+1}$ decrease with $t$ while $d(p,q)$ stays below all of them. Hence $q\in Q_i$, a contradiction.
+        Hence, by induction, $q \in Q_{i-1}$ and by line \ref{alg1:QiCondition} of the algorithm $q \in Q_i$.
 
-        \item If $\lvl{q}=l_i$, then its parent $\parent{q}$ has level at least $l_{i-1}$ and thus belongs to $\T_{l_{i-1}}$. By the triangle inequality:
+        \item If $\lvl{q}=l_i$, then by the triangle inequality on $\parent{q}$ and the \textit{covering} property of the CCT
         \[
             d(p,\parent{q})
                 \leq d(p,q)+d(q,\parent{q})
@@ -105,7 +101,8 @@ To prove that the algorithm is correct, we introduce the following lemma.
                 = 2^{l_i+2}
                 \leq 2^{l_{i-1}+1}
         \]
-        Hence $\parent{q}$ is at distance less than $2^{l_{i-1}+1}$ from $p$ and so, by the inductive hypothesis, $\parent{q}\in Q_{i-1}$. Therefore $q\in C_i$, again a contradiction.
+        Hence $\parent{q}$ is at distance less than $2^{l_{i-1}+1}$ from $p$ and so, by the inductive hypothesis, $\parent{q} \in Q_{i-1}$.
+        Therefore by construction $q \in C_i$ which again results in $q \in Q_i$.
     \end{itemize}
 
     In both cases we reach a contradiction, so $q\in Q_i$ and the induction is complete.
@@ -115,35 +112,37 @@ To prove that the algorithm is correct, we introduce the following lemma.
     Algorithm \ref{alg:insert} correctly inserts a new point $p$ into the tree.
 \end{theo}
 \begin{proof}
-    Assume $\T\neq\emptyset$. Let the first phase produce candidate sets $Q_0,\dots,Q_t$ with associated levels $l_0>l_1>\dots>l_t$, where $Q_t$ is the last computed set (possibly empty). After the adjustment for an empty last set the second phase terminates at some index $j\le t$ with a chosen parent $\lambda\in Q_j$ satisfying
-    \[d(p,\lambda)<2^{l_j}.
+    Assume $\T \neq \emptyset$.
+    Let the first phase produce candidate sets $Q_0,\dots,Q_t$ with associated levels $l_0>l_1>\dots>l_t$, where $Q_t$ is the last computed set (possibly empty).
+    After the adjustment for an empty last set the second phase terminates at some index $j\le t$ with a chosen parent $\lambda\in Q_j$ satisfying
+    \[
+        d(p,\lambda)<2^{l_j}.
     \]
 
-    We verify the three CCT properties for inserting $p$ under $\lambda$.
-
-    \textbf{Covering.} The level $\lvl{p}$ assigned in line \ref{alg1:lvlfunc} is computed via the level-selection function of Theorem \ref{thm:lvlfunc}, so it guarantees the covering requirement relative to $\lambda$.
-
-    \textbf{Consistency.} The stopping condition of the second-phase loop ensures there exists $l_j\le\lvl{\lambda}$ with $d(p,\lambda)<2^{l_j}$; therefore the level assigned to $p$ in line \ref{alg1:lvlfunc} is consistent with $\lvl{\lambda}$.
-
-    \textbf{Separation.} Fix any level $l<l_j$ and any node $u\in\T_l$. By Lemma \ref{lemma:QiAll}, if $d(p,u)<2^{l+1}$ then $u$ would have been included in the candidate set $Q_l$ during the first phase. The second phase inspects candidates from lower to higher levels and did not stop at any such level $l$, hence no candidate at level $l$ satisfied the stopping inequality; consequently every node at level $l$ is at distance at least $2^{l+1}$ from $p$. This implies the required separation for all levels below $l_j$. Since the assigned level of $p$ is strictly smaller than $l_j$, the separation invariant is preserved.
+    Since in line \ref{alg1:lvlfunc} we assign a level to $p$ using the level selection function of Theorem \ref{thm:lvlfunc}, both the \textit{covering} and \textit{consistency} properties are satisfied.
+    In order to verify if the \textit{separation} property holds we need to verify that $d(p, u) \geq 2^l$ for any $l < \lvl{p}$ and $u \in T_l$.\\
+    Fix any level $l<l_j$ and any node $u \in \T_l$.
+    If $d(p,u)<2^{l+1}$ then, by Lemma \ref{lemma:QiAll}, $u$ would have been included in the candidate set $Q_l$ during the first phase.
+    The second phase inspects candidates from lower to higher levels and did not stop at any such level $l$, hence no candidate at level $l$ satisfied the stopping inequality: every point at level $l$ is at distance at least $2^l$ from $p$.
+    Since this argument holds for any level $l < l_j$, and by \textit{consistency} $\lvl{p} < l_j$ (verified above), then the \textit{separation} condition is verified.
 
     Combining these properties shows that inserting $p$ as a child of $\lambda$ yields a valid CCT, so the algorithm is correct.
 \end{proof}
 
 \begin{theo}[Complexity of Algorithm \ref{alg:insert}]
-    Algorithm \ref{alg:insert} has time complexity $\bigO(16^{\ddim} \log \Delta)$.
+    Algorithm \ref{alg:insert} has time complexity $\bigO(16^\ddim \log \Delta)$ and space complexity $\bigO(4^{\ddim} \log \Delta + 16^\ddim)$
 \end{theo}
 \begin{proof}
     The algorithm consists of two phases, each iterating over a sequence of levels from $\LT$.
     By Theorem \ref{thm:heightbound}, there are at most $\bigO(\log \Delta)$ distinct levels, so each phase performs $\bigO(\log \Delta)$ iterations.
-    The first phase dominates the complexity.
+    The first phase dominates both time and space complexities.
 
-    At each iteration $i$, the algorithm operates on candidate sets $Q_i$, which are $2^{l_i}$-sparse sets contained in a ball of radius $2^{l_i+1}$.
+    At each iteration $i$, the algorithm operates on candidate sets $Q_i$, which are $2^{l_i}$-separated sets contained in a ball of radius $2^{l_i+1}$.
     By Theorem \ref{thm:ddbound}, we have $\card{Q_i} \leq 4^{\ddim}$.
 
     When transitioning from iteration $i-1$ to $i$, each point $q \in Q_{i-1}$ may contribute its children at level $l_i$.
-    Since these children lie within distance $2^{l_i+1}$ of $q$, we have $\card{\Children{q}{l_i}} \leq 4^{\ddim}$.
-    Therefore, the total number of candidate nodes considered at iteration $i$ is at most $\card{Q_{i-1}} \cdot 4^{\ddim} \leq 4^{\ddim} \cdot 4^{\ddim} = 16^{\ddim}$.
-
-    Since we perform $\bigO(\log \Delta)$ iterations, each processing at most $16^{\ddim}$ nodes, the total time complexity is $\bigO(16^{\ddim} \log \Delta)$.
+    Since these children lie within distance $2^{l_i+1}$ of $q$, again by Theorem \ref{thm:ddbound} we have $\card{\Children{q}{l_i}} \leq 4^{\ddim}$.
+    Therefore, the total number of candidate nodes considered at iteration $i$ is at most $\card{Q_{i-1}} \cdot \card{\Children{q}{l_i}} \leq 4^{\ddim} \cdot 4^{\ddim} = 16^{\ddim}$.\\
+    We perform $\bigO(\log \Delta)$ iterations, each processing at most $16^{\ddim}$ nodes, so the total time complexity is $\bigO(16^{\ddim} \log \Delta)$.\\
+    The algorithm stores the candidate sets $Q_i$ for every iteration $i$, and needs $16^\ddim$ space to process the nodes in each iteration, so the total space complexity is $\bigO(4^{\ddim} \log \Delta + 16^\ddim)$
 \end{proof}

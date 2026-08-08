@@ -31,7 +31,7 @@ The \textit{covering} property describes the relation between a node and its par
 Note that in many cases the parent of a node $u$ is associated with the same point as $u$ itself (in other words, $\point u = \point{\parent u}$).
 When this happens, we say that $u$ is a \textbf{self child} of its parent, and the parent-child relation is trivial.
 When the parent is associated with a different point, then $\lvl{u}$ is the first level at which $\point u$ appears, and must then reappear in all lower levels as well, through self children.
-The \textit{separation} property tells us that each cover set $\T_l$ is a $2^l$-sparse set.\\
+The \textit{separation} property tells us that each cover set $\T_l$ is a $2^l$-separated set.\\
 \par
 A realistic implementation avoids storing a node for every level, as it would require an infinite amount of memory.
 It's possible to simply store a node only when it has more than one child in the implicit tree, meaning it has a child other than the self child.
@@ -60,7 +60,7 @@ The tree will have root $r \in R$; for convenience we denote the set of points e
 It is easy to see the correspondence between this definition and the definition of the conceptual cover tree: the \textit{covering} and \textit{separation} properties are equivalent, while the \textit{nesting} property is trivially satisfied by definition of the level.
 The \textit{consistency} property was added to avoid situations where two nodes are the parent of one another, violating the structure of a tree.\\
 An immediate property that arises from the definition is that the level assigned to a node is completely determined by the distance to its assigned parent.
-\begin{theo}[The level is fixed]\label{thm:lvlfunc}
+\begin{theo}[Level selection function]\label{thm:lvlfunc}
     Let $\T$ be a CCT built on the reference set $R$.\\
     Then, the level of any point $p \in R^*$ is a \textbf{function of distance} from its parent:
     \[\lvl p = \lvlfunc{p}{\parent{p}}\]
