@@ -5,7 +5,7 @@ We treat separately the cases $k=1$ and generic $k$, since the single-nearest-ne
 
 \subsection{Nearest Neighbor Search}
 
-The idea behind the seaerch algorithm is essentially the same as the phase 1 of the insertions procedure: we iteratively descend the tree, keeping track of a certain subset of candidates at each visited level, and only considering the children of those candidates when analyzing the next level.
+The idea behind the search algorithm is essentially the same as the phase 1 of the insertions procedure: we iteratively descend the tree, keeping track of a certain subset of candidates at each visited level, and only considering the children of those candidates when analyzing the next level.
 
 \begin{algorithm}
 \caption{searchNearestNeighbor($q$, $\T$)}\label{alg:search1}
@@ -17,18 +17,96 @@ The idea behind the seaerch algorithm is essentially the same as the phase 1 of 
     \State $Q_0 \leftarrow \{r\}$
     \Comment{$r$ is the root of $\T$.}
     \State $l_0 \leftarrow +\infty$
+    \State $\lambda \leftarrow r$
     \State $l_1 \leftarrow \Next{Q_0}{l_0}$
     \While {$l_{i+1} > -\infty$}
         \State $i \leftarrow i+1$
         \State $C_i \leftarrow \Children{Q_{i-1}}{l_i}$
         \State $\lambda \leftarrow \arg \min_{p \in Q_{i-i} \cup C_i} d(q,\, p)$
-        \If {$d(q,\, \lambda) \geq 2^{l_i+1}$}
-            \Return $\lambda$
-        \EndIf
         \State $Q_i \leftarrow \{q \in Q_{i-1} \cup C_i \mid d(q,\, p) < d(q,\, \lambda) + 2^{l_i +1}\}$ \label{alg2:QiCondition}
         \State $l_{i+1} \leftarrow \Next{Q_i}{l_i}$
     \EndWhile
+    \State \Return $\lambda$
 \end{algorithmic}
 \end{algorithm}
+
+The most important difference from the first phase of algorithm \ref{alg:insert} is the inlusion radius of $Q_i$ in line \ref{alg2:QiCondition}.
+At every iteration $i$, $\lambda$ is the current best estimate of $\lambda^*$ the true nearest neighbor of $q$, while the added $2^{l_i +1}$ radius is necessary to ensure we are not pruning from the search nodes that have $\lambda^*$ in their lower subtrees.
+This change is justified by the following lemma.
+
+\begin{lemma}\label{lemma:searchAncestor}
+    Let $\lambda^*$ be the true nearest neighbor of $q$ in $R$ and let $\gamma_i$ be the unique ancestor of $\lambda^*$ in $T_{l_i}$ with lowest level.
+    Then $\gamma_i \in Q_i$ at every iteration $i$.
+\end{lemma}
+\begin{proof}
+    Note that $\gamma_i$ always exists and is unique; in fact, considering the descending path $r = u_0, u_1, \dots, u_k = \lambda^*$ of ancestors of $\lambda^*$, and since by \textit{consistency} the levels $\lvl{u_j} > \lvl{u_{j+1}}$ are all distinct, we can identify a unique $\gamma_i = \arg \min_{\lvl{u_j} \geq l_i} \lvl{u_j}$.\\
+    We prove the claim by induction on $i$.
+
+    Base case ($i=0$): by construction $\gamma_0 = r \in Q_0$ is satisfied.
+
+    Inductive step ($i \geq 1$): since $\gamma_{i-1} \in Q_{i-1}$, at iteration $i$, the point $\Children{\gamma_{i-1}}{l_i}$ are considered.
+    If one of the children $p$ of $\gamma_{i-1}$ is the new lowest ancestor of $\lambda^*$, then we can identify $\gamma_i = p$.
+    Otherwise, no new ancestors are discovered, and $\gamma_i = \gamma_{i-1}$.
+    In any case, $\gamma_i$ is considered in the selection of $Q_i$ in line \ref{alg2:QiCondition}.\\
+    Obviously $d(q,\, \lambda^*) \leq d(q,\, \lambda)$, and by containment (Theorem \ref{thm:discdist}) $d(\lambda^*, \gamma_i) < 2^{l_i +1}$.\\
+    Putting everything together with the triangle inequality
+    \[
+        d(q,\, \gamma_i) \leq d(q,\, \lambda^*) + d(\lambda^*,\, \gamma_i) < d(q,\, \lambda) + 2^{l_i +1}
+    \]
+    Hence $\gamma_i \in Q_i$.
+\end{proof}
+
+\begin{theo}[Correctness of Algorithm \ref{alg:search1}]
+    Algorithm \ref{alg:search1} correctly returns the nearest neighbor of $q$ in $R$.
+\end{theo}
+\begin{proof}
+    Lemma \ref{lemma:searchAncestor} already proves that we are not pruning away any ancestors $\gamma_i$ of $\lambda^*$.
+    It suffices to show that at the end of the loop $\lambda = \lambda^*$.\\
+    Let $j$ be the last iteration of the loop.
+    Then it must be that $l_{j+1} = -\infty$, which can only happen either if (a) $Q_j = \emptyset$ or (b) no node in $Q_j$ has children at level lower than $l_j$.
+    Since by definition $l_j > -\infty$, then $2^{l_j +1} > 0$ and $Q_j \neq \emptyset$ as it always contains $\lambda$, hence we are in case (b).\\
+    Since no nodes of $Q_j$ have any more descendants to explore we have that $\gamma_j = \lambda^* \in Q_j$, and since $\lambda^*$ is the true nearest neighbor it must have been selected as $\lambda = \lambda^*$ in iteration $j$.\\
+    If the true nearest neigbor is not unique, the algorithm returns any point at minimum distance from $q$, hence the algorithm is correct.
+\end{proof}
+
+While the correctness of Algorithm \ref{alg:search1} is straightforward by adequately applying the properties of the tree and the triangle inequality, the analysis is definitely trickier.
+In fact, since the selection radius of $Q_i$ depends on $\lambda$, there's no guarantee that the search radius consistently shrinks exponentially at every iteration.
+Suppose for example that the points of $R$ are scattered near the boundary of the ball $B(q, r)$ for some $r$, not necessarely all at the same distance from $q$, but in such a way that $0 < d(q,\, \lambda^*) \leq r$ is much closer to $r$ than to 0.
+Then after the initial iterations where the search radius shrinks with $2^{l_i+1}$, the radius is dominated by $d(q,\, \lambda)$ and hardly gets smaller as the algorithm converges to the correct nearest neighbor.
+While pathological, this is a case where the metric we use to analyze the performance, the doubling dimenstion $\ddim$ of $(\Universe$,\, d), is limited by its generality of application.
+
+\begin{theo}[Complexity of Algorithm \ref{alg:search1}]
+    Let $d_{\min}$ be the minimum pairwise distance of $R \cup \{q\}$.\\
+    Algorithm  \ref{alg:search1} has time complexity $\bigO(32^\ddim (2^\ddim + (\frac{d(q, \lambda^*)}{d_{\min}})^\ddim) \log \Delta)$\\
+    and space complexity $\bigO(32^\ddim (2^\ddim + (\frac{d(q, \lambda^*)}{d_{\min}})^\ddim))$.
+\end{theo}
+\begin{proof}
+    We start by showing that at every iteration $i$ we have that $Q_i \subseteq B(q,\, d(q,\, \lambda^*) + 2^{l_i +2})$.
+    In fact, considering the lowest ancestor $\gamma_i$ of $\lambda^*$ found so far (which is guaranteed to exist by Lemma \ref{lemma:searchAncestor}).
+    \begin{align*}
+        d(q,\, \lambda) + 2^{l_i +1} & \leq d(q,\, \gamma_i) + 2^{l_i +1}\\
+            & \leq d(q,\, \lambda^*) + d(\lambda^*, \gamma_i) + 2^{l_i +1}\\
+            & < d(q,\, \lambda^*) + 2^{l_i +1} + 2^{l_i +1}\\
+            & = d(q,\, \lambda^*) + 2^{l_i +2}
+    \end{align*}
+
+    Let $j$ be the last iteration for which $d(q,\, \lambda^*) \leq 2^{l_i +2}$.
+
+    \begin{itemize}
+        \item For the first $j$ iterations $Q_i \subseteq B(q,\, 2 \cdot 2^{l_i+2})$ and is $2^{l_i}$-separated. By Theorem \ref{thm:ddbound} $\card{Q_i} \leq 16^\ddim$.
+        When transitionning from iteration $i-1$ to $i$, each point $p \in Q_{i-1}$ may contribute its children at level $l_i$.
+        Since these children lie within distance $2^{l_i+1}$ from $p$, again by Theorem \ref{thm:ddbound} we have $\card{\Children{p}{l_i}} \leq 4^{\ddim}$.
+        Therefore, the total number of candidate nodes considered at iteration $i$ is at most $\card{Q_{i-1} \cup C_i} \leq 16^{\ddim} \cdot 4^{\ddim} = 64^{\ddim}$.
+
+        \item For the remaining $k$ iterations $Q_i \subseteq B(q,\, 2 \cdot d(q,\, \lambda^*))$ and is $2^{l_i}$-separated. Therefore, by Theorem \ref{thm:ddbound} we have $\card{Q_i} \leq (8 \frac{d(q,\, \lambda^*)}{d_{\min}})^\ddim$. By following the same reasoning as above, $\card{Q_{i-1} \cup C_i} \leq (32 \frac{d(q,\, \lambda^*)}{d_{\min}})^\ddim$.
+    \end{itemize}
+
+    No nodes are stored except the ones that are processed at each iteration, so the total space complexity is $\bigO(32^\ddim (2^\ddim + (\frac{d(q, \lambda^*)}{d_{\min}})^\ddim))$
+
+    Since $0 \leq j + k \leq \card{\LT}$, we have that $j,k = \bigO(\log \Delta)$.
+    The total time complexity is therefore $\bigO(64^\ddim j + (32 \frac{d(q,\, \lambda^*)}{d_{\min}})^\ddim k) = \bigO(32^\ddim (2^\ddim + (\frac{d(q, \lambda^*)}{d_{\min}})^\ddim) \log \Delta)$
+\end{proof}
+
+The above result reflects the previous discussion about the behaviour of the algorithm in pathological cases: if $q$ is close to its true nearest neighbor relative to $d_{\min}$, the algorithm behaves similarly to the first phase of the insert procedure; if instead the relative distance from $\lambda^*$ is big, we keep zooming in the structure without really reducing the search radius, meaning we could be searching among a huge number of nodes.
 
 \subsection{k-Nearest Neighbors Search}

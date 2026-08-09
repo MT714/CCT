@@ -142,7 +142,7 @@ To prove that the algorithm is correct, we introduce the following lemma.
 
     When transitioning from iteration $i-1$ to $i$, each point $q \in Q_{i-1}$ may contribute its children at level $l_i$.
     Since these children lie within distance $2^{l_i+1}$ of $q$, again by Theorem \ref{thm:ddbound} we have $\card{\Children{q}{l_i}} \leq 4^{\ddim}$.
-    Therefore, the total number of candidate nodes considered at iteration $i$ is at most $\card{Q_{i-1}} \cdot \card{\Children{q}{l_i}} \leq 4^{\ddim} \cdot 4^{\ddim} = 16^{\ddim}$.\\
-    We perform $\bigO(\log \Delta)$ iterations, each processing at most $16^{\ddim}$ nodes, so the total time complexity is $\bigO(16^{\ddim} \log \Delta)$.\\
+    Therefore, the total number of candidate nodes considered at iteration $i$ is at most $\card{Q_{i-1} \cup C_i} \leq 4^{\ddim} \cdot 4^{\ddim} = 16^{\ddim}$.\\
+    Since every iteration visits a different level in the level set of the tree, we perform $\bigO(\log \Delta)$ iterations, each processing at most $16^{\ddim}$ nodes, so the total time complexity is $\bigO(16^{\ddim} \log \Delta)$.\\
     The algorithm stores the candidate sets $Q_i$ for every iteration $i$, and needs $16^\ddim$ space to process the nodes in each iteration, so the total space complexity is $\bigO(4^{\ddim} \log \Delta + 16^\ddim)$
 \end{proof}
