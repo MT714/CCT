@@ -130,7 +130,7 @@ To prove that the algorithm is correct, we introduce the following lemma.
 \end{proof}
 
 \begin{theo}[Complexity of Algorithm \ref{alg:insert}]
-    Algorithm \ref{alg:insert} has time complexity $\bigO(16^\ddim \log \Delta)$ and space complexity $\bigO(4^{\ddim} \log \Delta + 16^\ddim)$
+    Algorithm \ref{alg:insert} has time complexity $\bigO(16^\ddim \log \Delta)$ and space complexity $\bigO(P \log \Delta + P^2) \subseteq \bigO(4^{\ddim} \log \Delta + 16^\ddim)$
 \end{theo}
 \begin{proof}
     The algorithm consists of two phases, each iterating over a sequence of levels from $\LT$.
@@ -138,11 +138,12 @@ To prove that the algorithm is correct, we introduce the following lemma.
     The first phase dominates both time and space complexities.
 
     At each iteration $i$, the algorithm operates on candidate sets $Q_i$, which are $2^{l_i}$-separated sets contained in a ball of radius $2^{l_i+1}$.
-    By Theorem \ref{thm:ddbound}, we have $\card{Q_i} \leq 4^{\ddim}$.
+    By definition of doubling capacity, we have $\card{Q_i} \leq P$.
 
     When transitioning from iteration $i-1$ to $i$, each point $q \in Q_{i-1}$ may contribute its children at level $l_i$.
-    Since these children lie within distance $2^{l_i+1}$ of $q$, again by Theorem \ref{thm:ddbound} we have $\card{\Children{q}{l_i}} \leq 4^{\ddim}$.
-    Therefore, the total number of candidate nodes considered at iteration $i$ is at most $\card{Q_{i-1} \cup C_i} \leq 4^{\ddim} \cdot 4^{\ddim} = 16^{\ddim}$.\\
-    Since every iteration visits a different level in the level set of the tree, we perform $\bigO(\log \Delta)$ iterations, each processing at most $16^{\ddim}$ nodes, so the total time complexity is $\bigO(16^{\ddim} \log \Delta)$.\\
-    The algorithm stores the candidate sets $Q_i$ for every iteration $i$, and needs $16^\ddim$ space to process the nodes in each iteration, so the total space complexity is $\bigO(4^{\ddim} \log \Delta + 16^\ddim)$
+    Since these children lie within distance $2^{l_i+1}$ of $q$, we also have $\card{\Children{q}{l_i}} \leq P$.
+    Therefore, the total number of candidate nodes considered at each iteration $i$ is at most $\card{Q_{i-1} \cup C_i} \leq P^2 \leq 16^{\ddim}$.\\
+    Since every iteration visits a different level in the level set of the tree, we perform $\bigO(\log \Delta)$ iterations, each processing at most $P^2$ nodes, so the total time complexity is $\bigO(P^2 \log \Delta)$.\\
+    The algorithm stores the candidate sets $Q_i$ for every iteration $i$, and needs $P^2$ space to process the nodes in each iteration, so the total space complexity is $\bigO(P \log \Delta + P^2)$.\\
+    The bound with the doubling dimension comes from the fact that $P \leq C^2 = 4^\ddim$.
 \end{proof}

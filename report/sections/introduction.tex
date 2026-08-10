@@ -33,33 +33,34 @@ The present report follows the same structural idea but focuses on exact search 
 For notational clarity, let the open ball of radius $r>0$ centered at a point $p \in \Universe$ be $B(p,r) = \{q \in \Universe \mid d(p, q) < r\}$.
 Given a set $S \subseteq \Universe$, we denote as $B_S(p, r) = B(p, r) \cap S$ the set of points of $S$ within distance $r$ from $p$.
 
-\begin{defn}[Expansion constant $c(R)$]
-    Let $R \neq \emptyset$ be a finite subset of the metric space $(\Universe, d)$.\\
-    The \textbf{expansion constant} $c(R)$ is the smallest value $c$ such that for all $p \in R$ and $r > 0$
+\begin{defn}[Expansion constant $c(S)$]
+    Let $S \neq \emptyset$ be a finite subset of the metric space $(\Universe, d)$.\\
+    The \textbf{expansion constant} $c(S)$ is the smallest value $c$ such that for all $p \in S$ and $r > 0$
     \[
-        \frac{\card{B_R(p, 2r)}}{\card{B_R(p, r)}} \leq c
+        \frac{\card{B_S(p, 2r)}}{\card{B_S(p, r)}} \leq c
     \]
 \end{defn}
 
 In the algorithms of the Cover Tree we consider a number of points of $R$ that are in $B_R(q, r)$ for some radius $r > 0$.
-The expansion constant is a measure of how many times at most the number of points taken in consideration can increase/decrease when $r$ doubling/halving $r$.
-By parametrizing the analysis using $c(R)$ it can be proved that the time complexity of many algorithms is in the order of $c(R)^{\bigO(1)} \log n$.
-While not strictly dependent on the size of $R$, but rather on the distribution of its points, this parameter is highly sensitive to variations and can increase up to $c(R) = n$ with a single outlier.
+The expansion constant is a measure of how many times at most the number of points taken in consideration can increase/decrease when doubling/halving $r$.
+By parametrizing the analysis using $c = c(R)$ (or $c = c(R \cup \{q\})$ when searching the nearest neigbors of $q$) it can be proved that the time complexity of many algorithms is in the order of $c^{\bigO(1)} \log n$.
+While not strictly dependent on the size of $R$, but rather on the distribution of its points, this parameter is highly sensitive to variations and can increase up to $c = n$ with a single outlier.
 
 
 \subsection{The doubling dimension}
 
 The algorithms presented in this report will be analyzed using the \textbf{doubling dimension} of the metric space $(\Universe, d)$ \cite{BWCA18}.\\
-This parameter expresses a concept that is similar (although not equal) to the expansion constant, but is more consistent as it is a property of the ambient space, and is thus independent from $R$. The hope is that reference sets in a high-dimensional space may live in a manifold of low doubling dimension, making the analysis more meaningful.\\
+This parameter expresses a concept that is similar (although not equal) to the expansion constant, but is more consistent as it is a property of the ambient space, and is thus independent from $R$.
+The hope is that reference sets in a high-dimensional space may live in a manifold of low doubling dimension, making the analysis more meaningful.\\
 The doubling dimension is defined as follows.
 \begin{defn}[Doubling constant and doubling dimension]
     Let $(\Universe, d)$ be a metric space.\\
-    The \textbf{doubling constant} $D$ is the minimum number $c$ such that for any $p \in \Universe$ and $r > 0$, the ball $B(p, r)$ can be covered by at most $c$ balls of radius $r/2$.\\
-    The \textbf{doubling dimension} $\ddim$ is defined as $\ddim = \log_2 D$.
+    The \textbf{doubling constant} $C$ is the minimum number $c$ such that for any $p \in \Universe$ and $r > 0$, the ball $B(p, 2r)$ can be covered by at most $c$ balls of radius $r$.\\
+    The \textbf{doubling dimension} $\ddim$ is defined as $\ddim = \log_2 C$.
 \end{defn}
 
 \begin{remark}
-    By definition, any metric space with at least 2 distinct points has doubling constant $D \geq 2$ and thus doubling dimension $\ddim \geq 1$.
+    By definition, any metric space with at least 2 distinct points has doubling constant $C \geq 2$ and thus doubling dimension $\ddim \geq 1$.
 \end{remark}
 
 The doubling dimension captures the concept of "volume" growth, and has some interesting properties, some of which we report here from \cite{KL04}:
@@ -69,30 +70,54 @@ The doubling dimension captures the concept of "volume" growth, and has some int
     \item For $\Universe = \bigcup_{i = 1}^m \Universe_i$ all with the same metric, $\ddim \leq \max_i \ddim_i + \log m$.
 \end{itemize}
 
-Another useful tool for analyzing our problem is the concept of an $r$-separated set.
+Another useful tool for complexity analysis is the concept of an $r$-separated set.
 This captures the idea of the sparsity of the points in a certain set, and is defined as follows.
 
 \begin{defn}[$r$-separated set]
     A set $S \subseteq (\Universe, d)$ is said to be \textbf{$r$-separated} if for all distinct points $p, q \in S$ we have that $d(p, q) \geq r$.
 \end{defn}
+Following this definition, we can define another of the ambient space that we will use for the analysis is the \textbf{doubling capacity}, which can be thought as a dual measure to the doubling constant $C$.
+
+\begin{defn}[Doubling capacity]
+    Let $(\Universe, d)$ be a metric space, and let $S \subseteq \Universe$ be a $r$-separated set such that $S \in B(p, 2r)$ for some $p \in \Universe$ and $r > 0$.\\
+    The \textbf{doubling capacity} $P$ is the maximum size of such set $S$ for any $p \in \Universe$ and $r > 0$.
+\end{defn}
+
+Fixing a specific ball in $\Universe$, the doubling constant and the doubling capacity are also known as the covering number and the packing number of that ball, and their relation is well known in the literature \cite{wu2016packing}. In particular, if the one among $C$ or $P$ is finite, the other also is, in fact the following Lemma applies.
+
+\begin{lemma}
+    Let $(\Universe, d)$ be a metric space with \textit{doubling constant} $C$ and \textit{doubling capacity} $P$ are defined, then
+    \[
+        C \leq P \leq C^2
+    \]
+\end{lemma}
+\begin{proof}
+    We prove separately the two inequalities:
+    \begin{itemize}
+        \item $C \leq P$: notice that for any ball in $\Universe$ any packing also induces a valid covering, by taking the as centers of the covering the points of the packing.
+        Since $C$ is the minimum over $\Universe$, we conclude that $C \leq P$.
+        \item $P \leq C^2$: by applying the definition of doubling dimension twice, any ball of radius $2r$ can be covered by at most $C^2$ (open) balls of radius $r/2$. These smaller balls can contain at most 1 point of any packing of the bigger ball, hence $P \leq C^2$.
+    \end{itemize}
+\end{proof}
+
 
 A Cover Tree is a data structure subdivided into levels, where each level $l \in \mathbb{Z}$ contains a $2^l$-separated subset of $R$.
-The following theorem relates $r$-separated sets and the doubling dimension.
+The following theorem relates $r$-separated sets and the metric quantities we introduced so far.
 
 \begin{theo}\label{thm:ddbound}
-    Let $S$ be a $r$-separated subset of $\Universe$ with doubling dimension $\ddim$.\\
-    Then for any $t \geq r$ and $p \in \Universe$ we have
+    Let $S$ be a $r$-separated subset of $(\Universe, d)$, and let $\ddim$, $C$ and $p$ be the doubling dimension, constant and capacity of the metric space.\\
+    Then for any $t > r$ and $p \in \Universe$ we have
     \[
-        \card{B_S(p, t)} \leq 2^{\ceil{\log_2(2\frac{t}{r})} \ddim}
+        \card{B_S(p,\, t)} \leq P 2^{\ceil{\log_2(\frac{t}{2r})} \ddim}
         \begin{dcases}
-            = (2\frac{t}{r})^{\ddim} & \text{if } \frac{t}{r} \text{ is a power of 2}\\
-            \leq (4\frac{t}{r})^{\ddim} & \text{otherwise}
+            = P(\frac{t}{2r})^{\ddim} & \text{if } \frac{t}{r} \text{ is a power of 2}\\
+            \leq P(\frac{t}{r})^{\ddim} & \text{otherwise}
         \end{dcases}
     \]
 \end{theo}
 \begin{proof}
-    By repeatedly applying the definition of doubling dimension $k \geq 0$ times, we can fully cover the ball $B_S(p, t)$ with $2^{k \ddim}$ balls of radius $\frac{t}{2^k}$.
-    After $k = \ceil{\log_2{2\frac{t}{r}}}$ iterations, each of these (open) balls has radius $\leq r/2$ and can thus contain at most one point of $S$, so by the pigeonhole principle $\card{B_S(p, t)} \leq 2^{k \ddim}$.
+    By repeatedly applying the definition of doubling dimension $k \geq 0$ times, we can fully cover the ball $B_S(p, t)$ with $C^k = 2^{k \ddim}$ balls of radius $\frac{t}{2^k}$.
+    After $k = \ceil{\log_2{\frac{t}{2r}}}$ iterations, each of these (open) balls has radius $\leq 2r$ and can thus contain at most $P$ points of $S$, so that $\card{B_S(p, t)} \leq P2^{k \ddim}$. The rest follows by simple algebraic manipulations.
 \end{proof}
 
 This result will be used extensively in the following sections, as it can bound the number of considered nodes of the tree in terms of $\ddim$.\\
@@ -117,12 +142,18 @@ Theorem \ref{thm:ddbound} also gives us an interesting result about the aspect r
     Then $\Delta \geq \frac{1}{4} n^\frac{1}{\ddim}$.
 \end{theo}
 \begin{proof}
-    By viewing $R$ as a $d_{\min}$-separated set, and considering that it can always be enclosed in an open ball of radius $t > d_{\max}$ centered at any point $p \in R$, since $n = \card R = \card{B_R(p, t)}$ we can apply the first bound of Theorem \ref{thm:ddbound} to obtain $\log_2 n \leq \ceil{\log_2(2\frac{t}{d_{\min}})} \ddim$.
-    In the limit as $t \rightarrow d_{\max}$
-    \begin{itemize}
-        \item if $\Delta$ is not a power of 2 we have $\ceil{\log_2(\Delta)} \geq \frac{\log_2 n}{\ddim} -1$
-        \item if $\Delta$ is a power of 2, we have $\log_2(\Delta) \geq \frac{1}{\ddim}\log_2 n -2$
-    \end{itemize}
-    In any case,we can derive the claimed bound.
+    By viewing $R$ as a $d_{\min}$-separated set, and considering that it can always be enclosed in an open ball of radius $t > d_{\max}$ centered at any point $p \in R$, since $n = \card R = \card{B_R(p, t)}$ we can apply the first bound of Theorem \ref{thm:ddbound} and obtain
+    \[
+        \log_2 n \leq \log_2(P) + \ceil{\log_2(\frac{t}{2d_{\min}})} \ddim = \log_2(\frac{P}{C}) + \ceil{\log_2(\frac{t}{d_{\min}})} \ddim
+    \]
+    Since $\log_2(\frac{P}{C}) \leq \ddim$ we get
+    \[
+        \log_2 n \leq (2+\log_2(\frac{t}{d_{\min}})) \ddim
+    \]
+    In the limit as $t \rightarrow d_{\max}$ from above, $\frac{t}{d_{\min}} = \Delta$ and
+    \[
+        \log_2 \Delta \geq \frac{1}{\ddim} \log_2 n -2
+    \]
+    from wich the result immediately follows.
 \end{proof}
 

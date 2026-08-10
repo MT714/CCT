@@ -76,37 +76,81 @@ Then after the initial iterations where the search radius shrinks with $2^{l_i+1
 While pathological, this is a case where the metric we use to analyze the performance, the doubling dimenstion $\ddim$ of $(\Universe$,\, d), is limited by its generality of application.
 
 \begin{theo}[Complexity of Algorithm \ref{alg:search1}]
-    Let $d_{\min}$ be the minimum pairwise distance of $R \cup \{q\}$.\\
-    Algorithm  \ref{alg:search1} has time complexity $\bigO(32^\ddim (2^\ddim + (\frac{d(q, \lambda^*)}{d_{\min}})^\ddim) \log \Delta)$\\
-    and space complexity $\bigO(32^\ddim (2^\ddim + (\frac{d(q, \lambda^*)}{d_{\min}})^\ddim))$.
+    Let $d^* = d(q,\, \lambda^*)$ be the distance from $q$ to the true nearest neighbor and $d_{\min}$ be the minimum pairwise distance of $R \cup \{q\}$.\\
+    Algorithm  \ref{alg:search1} has time complexity $\bigO (P^2(4^\ddim + (\frac{2d^*}{d_{\min}})^\ddim) \log \Delta) \subseteq \bigO(32^\ddim (2^\ddim + (\frac{d^*}{d_{\min}})^\ddim) \log \Delta)$\\
+    and space complexity $\bigO(P^2 (4^\ddim + (\frac{2d*}{d_{\min}})^\ddim)) \subseteq \bigO(32^\ddim (2^\ddim + (\frac{d^*}{d_{\min}})^\ddim))$.
 \end{theo}
 \begin{proof}
-    We start by showing that at every iteration $i$ we have that $Q_i \subseteq B(q,\, d(q,\, \lambda^*) + 2^{l_i +2})$.
+    We start by showing that at every iteration $i$ we have that $Q_i \subseteq B(q,\, d^* + 2^{l_i +2})$.
     In fact, considering the lowest ancestor $\gamma_i$ of $\lambda^*$ found so far (which is guaranteed to exist by Lemma \ref{lemma:searchAncestor}).
     \begin{align*}
         d(q,\, \lambda) + 2^{l_i +1} & \leq d(q,\, \gamma_i) + 2^{l_i +1}\\
-            & \leq d(q,\, \lambda^*) + d(\lambda^*, \gamma_i) + 2^{l_i +1}\\
-            & < d(q,\, \lambda^*) + 2^{l_i +1} + 2^{l_i +1}\\
-            & = d(q,\, \lambda^*) + 2^{l_i +2}
+            & \leq d(q\, \lambda^*) + d(\lambda^*, \gamma_i) + 2^{l_i +1}\\
+            & < d^* + 2^{l_i +1} + 2^{l_i +1}\\
+            & = d^* + 2^{l_i +2}
     \end{align*}
-
-    Let $j$ be the last iteration for which $d(q,\, \lambda^*) \leq 2^{l_i +2}$.
+    Let $j$ be the last iteration for which $d^* \leq 2^{l_i +2}$.
 
     \begin{itemize}
-        \item For the first $j$ iterations $Q_i \subseteq B(q,\, 2 \cdot 2^{l_i+2})$ and is $2^{l_i}$-separated. By Theorem \ref{thm:ddbound} $\card{Q_i} \leq 16^\ddim$.
+        \item For the first $j$ iterations $Q_i \subseteq B(q,\, 2 \cdot 2^{l_i+2})$ and is $2^{l_i}$-separated. By Theorem \ref{thm:ddbound} $\card{Q_i} \leq P 4^\ddim$.
         When transitionning from iteration $i-1$ to $i$, each point $p \in Q_{i-1}$ may contribute its children at level $l_i$.
-        Since these children lie within distance $2^{l_i+1}$ from $p$, again by Theorem \ref{thm:ddbound} we have $\card{\Children{p}{l_i}} \leq 4^{\ddim}$.
-        Therefore, the total number of candidate nodes considered at iteration $i$ is at most $\card{Q_{i-1} \cup C_i} \leq 16^{\ddim} \cdot 4^{\ddim} = 64^{\ddim}$.
+        Since these children lie within distance $2^{l_i+1}$ from $p$, by definition of doublinc capacity we have $\card{\Children{p}{l_i}} \leq P$.
+        Therefore, the total number of candidate nodes considered at iteration $i$ is at most $\card{Q_{i-1} \cup C_i} \leq P^2 4^\ddim \leq 64^\ddim$.
 
-        \item For the remaining $k$ iterations $Q_i \subseteq B(q,\, 2 \cdot d(q,\, \lambda^*))$ and is $2^{l_i}$-separated. Therefore, by Theorem \ref{thm:ddbound} we have $\card{Q_i} \leq (8 \frac{d(q,\, \lambda^*)}{d_{\min}})^\ddim$. By following the same reasoning as above, $\card{Q_{i-1} \cup C_i} \leq (32 \frac{d(q,\, \lambda^*)}{d_{\min}})^\ddim$.
+        \item For the remaining $k$ iterations $Q_i \subseteq B(q,\, 2 d^*)$ and is $d_{\min}$-separated.
+        Therefore, by Theorem \ref{thm:ddbound} we have $\card{Q_i} \leq P(\frac{2d^*}{d_{\min}})^\ddim$.
+        By following the same reasoning as above, $\card{Q_{i-1} \cup C_i} \leq P^2(\frac{2d^*}{d_{\min}})^\ddim \leq (32\frac{d^*}{d_{\min}})^\ddim$.
     \end{itemize}
 
-    No nodes are stored except the ones that are processed at each iteration, so the total space complexity is $\bigO(32^\ddim (2^\ddim + (\frac{d(q, \lambda^*)}{d_{\min}})^\ddim))$
+    No nodes are stored except the ones that are processed at each iteration, so the total space complexity is $\bigO (P^2 4^\ddim + P^2(\frac{2d^*}{d_{\min}})^\ddim) = \bigO (P^2 (4^\ddim + (\frac{2d*}{d_{\min}})^\ddim))$.
 
     Since $0 \leq j + k \leq \card{\LT}$, we have that $j,k = \bigO(\log \Delta)$.
-    The total time complexity is therefore $\bigO(64^\ddim j + (32 \frac{d(q,\, \lambda^*)}{d_{\min}})^\ddim k) = \bigO(32^\ddim (2^\ddim + (\frac{d(q, \lambda^*)}{d_{\min}})^\ddim) \log \Delta)$
+    The total time complexity is therefore $\bigO (P^2 4^\ddim j + P^2(\frac{2d^*}{d_{\min}})^\ddim k) = \bigO (P^2(4^\ddim + (\frac{2d^*}{d_{\min}})^\ddim) \log \Delta)$.
 \end{proof}
 
 The above result reflects the previous discussion about the behaviour of the algorithm in pathological cases: if $q$ is close to its true nearest neighbor relative to $d_{\min}$, the algorithm behaves similarly to the first phase of the insert procedure; if instead the relative distance from $\lambda^*$ is big, we keep zooming in the structure without really reducing the search radius, meaning we could be searching among a huge number of nodes.
+
+Elkin and Kurlin in their work \cite{EK24} addressed this issue by iterating until a certain condition is met about the inclusion radius of $Q_i$, in particular when the term relative the distance from the current $\lambda$ dominates the exponential term.
+We present that algorithm here in a slightly adjusted form as Algorithm \ref{alg:search1Alt}, and we report the claimed time complexity in terms of the expansion constant of $R \cup \{q\}$.
+
+\begin{algorithm}
+\caption{searchNearestNeighbor($q$, $\T$)}\label{alg:search1Alt}
+\begin{algorithmic}[1]
+    \Require $\T$ built on set $R \neq \emptyset$
+    \Ensure Returned point is the nearest neighbor of $q$ in $R$.
+    
+    \State $i \leftarrow 0$
+    \State $Q_0 \leftarrow \{r\}$
+    \Comment{$r$ is the root of $\T$.}
+    \State $l_0 \leftarrow +\infty$
+    \Repeat
+        \State $i \leftarrow i+1$
+        \State $l_i \leftarrow \Next{Q_{i-1}}{l_{i-1}}$
+        \State $C_i \leftarrow \Children{Q_{i-1}}{l_i}$
+        \State $\lambda \leftarrow \arg \min_{p \in Q_{i-i} \cup C_i} d(q,\, p)$
+        \State $Q_i \leftarrow \{q \in Q_{i-1} \cup C_i \mid d(q,\, p) < d(q,\, \lambda) + 2^{l_i +1}\}$ 
+    \Until {$d(q,\, \lambda) \geq 3 \cdot 2^{l_i +1}$}
+        \label{alg2:altEndCondition}
+    \State $T \leftarrow \bigcup_{p \in Q_i} \T(p,\, l_i)$
+    \State $\Return \arg \min_{p \in T} d(q,\, p)$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{theo}[Complexity of Algorithm \ref{alg:search1Alt}]
+    Let $c = c(R \cup \{q\})$ be the expansion constant.\\
+    Algorithm \ref{alg:search1Alt} correctly returns the nearest neighbor of $q$ in time $\bigO(P^2 4^\ddim c^2 \log n) \subseteq \bigO(64^\ddim c^2 \log n)$
+\end{theo}
+
+\begin{proof} (sketch)\\
+    It's not difficult to be convinced that the algorithm is correct: similarly to Algorithm \ref{alg:search1} the loop never excludes ancestors of the true nearest neigbor, but it is stopped early in order to switch to a brute force strategy for finding $\lambda^*$.\\
+    Elkin and Kurlin in \cite{EK24} Lemma 4.8 proved that a loop condition like the one in line \ref{alg2:altEndCondition} makes the number of iteration $\bigO(c^2 \log n)$.
+    In every iteration, just like Algorithm \ref{alg:search1}, $P^2 4^\ddim$ nodes are considered.
+    In fact since $d(q,\, \lambda) < 3 \cdot 2^{l_i+1}$ during the loop $Q_i \subseteq B(q, 4 \cdot 2^{l_i +1})$, and applying Theorem \ref{thm:ddbound} we obtain $\card{Q_i} \leq P 4^\ddim$.\\
+    It remains to understand how many nodes are visited after the loop ends.
+    Let $j$ be the last iteration of the loop, for which the condition $d(q,\, \lambda) \geq 3 \cdot 2^{l_i +1}$ in line \ref{alg2:altEndCondition} holds true.
+    It can be proven by triangle inequalities and using the properties of the tree that $T \subseteq B(q,\, \frac{5}{2} d(q,\, \lambda^*))$ for any $u \in T$.
+    By applying the definition of $c = c(R \cup \{q\})$ twice, we obtain that $\card{T} \leq c^2$.\\
+    The total complexity is hence $\bigO(P^2 4^\ddim c^2 \log n + c^2) = \bigO(P^2 4^\ddim c^2 \log n)$
+\end{proof}
 
 \subsection{k-Nearest Neighbors Search}
