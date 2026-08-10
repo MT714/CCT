@@ -111,7 +111,7 @@ While pathological, this is a case where the metric we use to analyze the perfor
 The above result reflects the previous discussion about the behaviour of the algorithm in pathological cases: if $q$ is close to its true nearest neighbor relative to $d_{\min}$, the algorithm behaves similarly to the first phase of the insert procedure; if instead the relative distance from $\lambda^*$ is big, we keep zooming in the structure without really reducing the search radius, meaning we could be searching among a huge number of nodes.
 
 Elkin and Kurlin in their work \cite{EK24} addressed this issue by iterating until a certain condition is met about the inclusion radius of $Q_i$, in particular when the term relative the distance from the current $\lambda$ dominates the exponential term.
-We present that algorithm here in a slightly adjusted form as Algorithm \ref{alg:search1Alt}, and we report the claimed time complexity in terms of the expansion constant of $R \cup \{q\}$.
+We present that algorithm here in a slightly adjusted form as Algorithm \ref{alg:search1Alt}, and we report the claimed time complexity in terms of both the doubling parameters of the metric space and the expansion constant of $R \cup \{q\}$.
 
 \begin{algorithm}
 \caption{searchNearestNeighbor($q$, $\T$)}\label{alg:search1Alt}
@@ -136,8 +136,8 @@ We present that algorithm here in a slightly adjusted form as Algorithm \ref{alg
 \end{algorithmic}
 \end{algorithm}
 
-\begin{theo}[Complexity of Algorithm \ref{alg:search1Alt}]
-    Let $c = c(R \cup \{q\})$ be the expansion constant.\\
+\begin{theo}[Correctness and complexity of Algorithm \ref{alg:search1Alt}]
+    Let $c = c(R \cup \{q\})$ be the expansion constant of Definition \ref{def:exp}.\\
     Algorithm \ref{alg:search1Alt} correctly returns the nearest neighbor of $q$ in time $\bigO(P^2 4^\ddim c^2 \log n) \subseteq \bigO(64^\ddim c^2 \log n)$
 \end{theo}
 
