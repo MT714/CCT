@@ -109,7 +109,7 @@ To prove that the algorithm is correct, we introduce the following lemma.
 \end{proof}
 
 \begin{theo}[Correctness of Algorithm \ref{alg:insert}]
-    Algorithm \ref{alg:insert} correctly inserts a new point $p$ into the tree.
+    Algorithm \ref{alg:insert} correctly inserts a new point $p$ in $\T$.
 \end{theo}
 \begin{proof}
     Assume $\T \neq \emptyset$.
@@ -129,8 +129,8 @@ To prove that the algorithm is correct, we introduce the following lemma.
     Combining these properties shows that inserting $p$ as a child of $\lambda$ yields a valid CCT, so the algorithm is correct.
 \end{proof}
 
-\begin{theo}[Complexity of Algorithm \ref{alg:insert}]
-    Algorithm \ref{alg:insert} has time complexity $\bigO(16^\ddim \log \Delta)$ and space complexity $\bigO(P \log \Delta + P^2) \subseteq \bigO(4^{\ddim} \log \Delta + 16^\ddim)$
+\begin{theo}[Time complexity of Algorithm \ref{alg:insert}]
+    Algorithm \ref{alg:insert} has time complexity $\bigO(P^2 \log \Delta) \subseteq \bigO(16^\ddim \log \Delta)$.
 \end{theo}
 \begin{proof}
     The algorithm consists of two phases, each iterating over a sequence of levels from $\LT$.
@@ -144,6 +144,5 @@ To prove that the algorithm is correct, we introduce the following lemma.
     Since these children lie within distance $2^{l_i+1}$ of $q$, we also have $\card{\Children{q}{l_i}} \leq P$.
     Therefore, the total number of candidate nodes considered at each iteration $i$ is at most $\card{Q_{i-1} \cup C_i} \leq P^2 \leq 16^{\ddim}$.\\
     Since every iteration visits a different level in the level set of the tree, we perform $\bigO(\log \Delta)$ iterations, each processing at most $P^2$ nodes, so the total time complexity is $\bigO(P^2 \log \Delta)$.\\
-    The algorithm stores the candidate sets $Q_i$ for every iteration $i$, and needs $P^2$ space to process the nodes in each iteration, so the total space complexity is $\bigO(P \log \Delta + P^2)$.\\
     The bound with the doubling dimension comes from the fact that $P \leq C^2 = 4^\ddim$.
 \end{proof}

@@ -7,6 +7,7 @@ We treat separately the cases $k=1$ and generic $k$, since the single-nearest-ne
 
 The idea behind the search algorithm is essentially the same as the phase 1 of the insertions procedure: we iteratively descend the tree, keeping track of a certain subset of candidates at each visited level, and only considering the children of those candidates when analyzing the next level.
 
+
 \begin{algorithm}
 \caption{searchNearestNeighbor($q$, $\T$)}\label{alg:search1}
 \begin{algorithmic}[1]
@@ -17,20 +18,22 @@ The idea behind the search algorithm is essentially the same as the phase 1 of t
     \State $Q_0 \leftarrow \{r\}$
     \Comment{$r$ is the root of $\T$.}
     \State $l_0 \leftarrow +\infty$
-    \State $\lambda \leftarrow r$
-    \State $l_1 \leftarrow \Next{Q_0}{l_0}$
-    \While {$l_{i+1} > -\infty$}
+    \Repeat
         \State $i \leftarrow i+1$
+        \State $l_i \leftarrow \Next{Q_{i-1}}{l_{i-1}}$
         \State $C_i \leftarrow \Children{Q_{i-1}}{l_i}$
         \State $\lambda \leftarrow \arg \min_{p \in Q_{i-i} \cup C_i} d(q,\, p)$
-        \State $Q_i \leftarrow \{q \in Q_{i-1} \cup C_i \mid d(q,\, p) < d(q,\, \lambda) + 2^{l_i +1}\}$ \label{alg2:QiCondition}
-        \State $l_{i+1} \leftarrow \Next{Q_i}{l_i}$
-    \EndWhile
-    \State \Return $\lambda$
+        \State $Q_i \leftarrow \{q \in Q_{i-1} \cup C_i \mid d(q,\, p) \leq d(q,\, \lambda) + 2^{l_i +1}\}$ 
+            \label{alg2:QiCondition}
+    \Until {$d(q,\, \lambda) \geq 3 \cdot 2^{l_i +1}$}
+        \label{alg2:endCondition}
+    \State $T \leftarrow \bigcup_{p \in Q_i} \T(p,\, l_i)$
+    \State $\Return \arg \min_{p \in T} d(q,\, p)$
 \end{algorithmic}
 \end{algorithm}
 
-The most important difference from the first phase of algorithm \ref{alg:insert} is the inlusion radius of $Q_i$ in line \ref{alg2:QiCondition}.
+
+Other than the end condition of the loop, the most important difference from the first phase of Algorithm \ref{alg:insert} is the inlusion radius of $Q_i$ in line \ref{alg2:QiCondition}.
 At every iteration $i$, $\lambda$ is the current best estimate of $\lambda^*$ the true nearest neighbor of $q$, while the added $2^{l_i +1}$ radius is necessary to ensure we are not pruning from the search nodes that have $\lambda^*$ in their lower subtrees.
 This change is justified by the following lemma.
 
@@ -44,7 +47,7 @@ This change is justified by the following lemma.
 
     Base case ($i=0$): by construction $\gamma_0 = r \in Q_0$ is satisfied.
 
-    Inductive step ($i \geq 1$): since $\gamma_{i-1} \in Q_{i-1}$, at iteration $i$, the point $\Children{\gamma_{i-1}}{l_i}$ are considered.
+    Inductive step ($i \geq 1$): since $\gamma_{i-1} \in Q_{i-1}$, at iteration $i$, the points in $\Children{\gamma_{i-1}}{l_i}$ are visited by the algorithm.
     If one of the children $p$ of $\gamma_{i-1}$ is the new lowest ancestor of $\lambda^*$, then we can identify $\gamma_i = p$.
     Otherwise, no new ancestors are discovered, and $\gamma_i = \gamma_{i-1}$.
     In any case, $\gamma_i$ is considered in the selection of $Q_i$ in line \ref{alg2:QiCondition}.\\
@@ -61,95 +64,77 @@ This change is justified by the following lemma.
 \end{theo}
 \begin{proof}
     Lemma \ref{lemma:searchAncestor} already proves that we are not pruning away any ancestors $\gamma_i$ of $\lambda^*$.
-    It suffices to show that at the end of the loop $\lambda = \lambda^*$.\\
     Let $j$ be the last iteration of the loop.
-    Then it must be that $l_{j+1} = -\infty$, which can only happen either if (a) $Q_j = \emptyset$ or (b) no node in $Q_j$ has children at level lower than $l_j$.
-    Since by definition $l_j > -\infty$, then $2^{l_j +1} > 0$ and $Q_j \neq \emptyset$ as it always contains $\lambda$, hence we are in case (b).\\
-    Since no nodes of $Q_j$ have any more descendants to explore we have that $\gamma_j = \lambda^* \in Q_j$, and since $\lambda^*$ is the true nearest neighbor it must have been selected as $\lambda = \lambda^*$ in iteration $j$.\\
+    Since $\gamma_j \in Q_j$, we visit visit $\lambda^*$ and correctly return it.
+    The edge case $l_j = -\infty$ is also handled correctly, as $Q_j$ will always contain at least $\lambda$ itself, which will later be returned as the true nearest neighbor (as no more children have to be visited).
     If the true nearest neigbor is not unique, the algorithm returns any point at minimum distance from $q$, hence the algorithm is correct.
 \end{proof}
 
 While the correctness of Algorithm \ref{alg:search1} is straightforward by adequately applying the properties of the tree and the triangle inequality, the analysis is definitely trickier.
-In fact, since the selection radius of $Q_i$ depends on $\lambda$, there's no guarantee that the search radius consistently shrinks exponentially at every iteration.
-Suppose for example that the points of $R$ are scattered near the boundary of the ball $B(q, r)$ for some $r$, not necessarely all at the same distance from $q$, but in such a way that $0 < d(q,\, \lambda^*) \leq r$ is much closer to $r$ than to 0.
+In fact, if there were no end condition for the loop (line \ref{alg:search1}) the selection radius of $Q_i$ would have no guarantee of consistently shrinking exponentially at every iteration.
+Although still correct, this algorithm (proposed initially by Beygelzimer et al. \cite{BKL06}) would potentially iterate without meaningfully reducing the search radius.
+Suppose for example that the points of $R$ were scattered near the boundary of the ball $B(q, r)$ for some $r$, not necessarely all at the same distance from $q$, but in such a way that $0 < d(q,\, \lambda^*) \leq r$ is much closer to $r$ than to 0.
 Then after the initial iterations where the search radius shrinks with $2^{l_i+1}$, the radius is dominated by $d(q,\, \lambda)$ and hardly gets smaller as the algorithm converges to the correct nearest neighbor.
-While pathological, this is a case where the metric we use to analyze the performance, the doubling dimenstion $\ddim$ of $(\Universe$,\, d), is limited by its generality of application.
+While pathological, this is a case where the metric we use to analyze the performance, the doubling dimenstion $\ddim$ of $(\Universe$,\, d), is limited by its generality of application.\\
+The introduction of the condition in line \ref{alg2:endCondition} \cite{EK24} ensures that the search radius is always dominated by the exponential term, while keeping a relatively small number of nodes visited by brute force.
+The following lemma will be used for the analysis of the time complexity of the algorithm.
 
-\begin{theo}[Complexity of Algorithm \ref{alg:search1}]
-    Let $d^* = d(q,\, \lambda^*)$ be the distance from $q$ to the true nearest neighbor and $d_{\min}$ be the minimum pairwise distance of $R \cup \{q\}$.\\
-    Algorithm  \ref{alg:search1} has time complexity $\bigO (P^2(4^\ddim + (\frac{2d^*}{d_{\min}})^\ddim) \log \Delta) \subseteq \bigO(32^\ddim (2^\ddim + (\frac{d^*}{d_{\min}})^\ddim) \log \Delta)$\\
-    and space complexity $\bigO(P^2 (4^\ddim + (\frac{2d*}{d_{\min}})^\ddim)) \subseteq \bigO(32^\ddim (2^\ddim + (\frac{d^*}{d_{\min}})^\ddim))$.
-\end{theo}
+\begin{lemma}\label{lemma:lastSearch1}
+    Let $d^* = d(q,\, \lambda^*)$ be the distance between q and the true nearest neighbor.
+    After the last iteration $j$ of the loop of Algorithm \ref{alg:search1}, $T \subseteq B(q, \frac{5}{2} d^*)$
+\end{lemma}
 \begin{proof}
-    We start by showing that at every iteration $i$ we have that $Q_i \subseteq B(q,\, d^* + 2^{l_i +2})$.
-    In fact, considering the lowest ancestor $\gamma_i$ of $\lambda^*$ found so far (which is guaranteed to exist by Lemma \ref{lemma:searchAncestor}).
+    At any iteration $i$, consider $\gamma_i$ the lowest ancestor of $\lambda^*$ found so far.
+    Obviously $d(q,\, \lambda^*) \leq d(q,\, \lambda)$, and by containment (Theorem \ref{thm:discdist}) $d(\lambda^*, \gamma_i) < 2^{l_i +1}$.
+    Then
+    \[
+        d(q,\, \lambda) \leq d(q,\, \gamma_i) \leq d(q,\, \lambda^*) + d(\lambda^*,\, \gamma_i) < d(q,\, \lambda) + 2^{l_i +1} = d^* + 2^{l_i +1}
+    \]
+    In particular, at iteration $j$ we have $d^* > d(q,\, \lambda) - 2^{l_j +1}$.
+    But then
+    \[
+        d^* > d(q,\, \lambda) - 2^{l_j +1} \geq 3 \cdot 2^{l_j +1} - 2^{l_j +1} = 2 \cdot 2^{l_j +1}
+    \]
+    Which can be rearranged as $2^{l_j +1} < \frac{d^*}{2}$.\\
+    Consider now an arbitrary point $u \in T$ and his ancestor $v \in Q_j$.
     \begin{align*}
-        d(q,\, \lambda) + 2^{l_i +1} & \leq d(q,\, \gamma_i) + 2^{l_i +1}\\
-            & \leq d(q\, \lambda^*) + d(\lambda^*, \gamma_i) + 2^{l_i +1}\\
-            & < d^* + 2^{l_i +1} + 2^{l_i +1}\\
-            & = d^* + 2^{l_i +2}
+        d(q,\, u) & \leq d(q,\, v) + d(v,\, u)\\
+            & < d(q,\, \lambda) + 2^{l_j +1} + 2^{l_j +1} = d(q,\, \lambda) + 2 \cdot 2^{l_j +1}\\
+            & < d^* + 2^{l_j +1} + 2 \cdot 2^{l_j +1} = d^* + 3 \cdot 2^{l_j +1}\\
+            & < d^* + \frac{3}{2} d^* = \frac{5}{2} d^*
     \end{align*}
-    Let $j$ be the last iteration for which $d^* \leq 2^{l_i +2}$.
-
-    \begin{itemize}
-        \item For the first $j$ iterations $Q_i \subseteq B(q,\, 2 \cdot 2^{l_i+2})$ and is $2^{l_i}$-separated. By Theorem \ref{thm:ddbound} $\card{Q_i} \leq P 4^\ddim$.
-        When transitionning from iteration $i-1$ to $i$, each point $p \in Q_{i-1}$ may contribute its children at level $l_i$.
-        Since these children lie within distance $2^{l_i+1}$ from $p$, by definition of doublinc capacity we have $\card{\Children{p}{l_i}} \leq P$.
-        Therefore, the total number of candidate nodes considered at iteration $i$ is at most $\card{Q_{i-1} \cup C_i} \leq P^2 4^\ddim \leq 64^\ddim$.
-
-        \item For the remaining $k$ iterations $Q_i \subseteq B(q,\, 2 d^*)$ and is $d_{\min}$-separated.
-        Therefore, by Theorem \ref{thm:ddbound} we have $\card{Q_i} \leq P(\frac{2d^*}{d_{\min}})^\ddim$.
-        By following the same reasoning as above, $\card{Q_{i-1} \cup C_i} \leq P^2(\frac{2d^*}{d_{\min}})^\ddim \leq (32\frac{d^*}{d_{\min}})^\ddim$.
-    \end{itemize}
-
-    No nodes are stored except the ones that are processed at each iteration, so the total space complexity is $\bigO (P^2 4^\ddim + P^2(\frac{2d^*}{d_{\min}})^\ddim) = \bigO (P^2 (4^\ddim + (\frac{2d*}{d_{\min}})^\ddim))$.
-
-    Since $0 \leq j + k \leq \card{\LT}$, we have that $j,k = \bigO(\log \Delta)$.
-    The total time complexity is therefore $\bigO (P^2 4^\ddim j + P^2(\frac{2d^*}{d_{\min}})^\ddim k) = \bigO (P^2(4^\ddim + (\frac{2d^*}{d_{\min}})^\ddim) \log \Delta)$.
+    So $d(q,\, u) < \frac{5}{2} d^*$ for all points $u \in T$, which cocludes the proof.
 \end{proof}
 
-The above result reflects the previous discussion about the behaviour of the algorithm in pathological cases: if $q$ is close to its true nearest neighbor relative to $d_{\min}$, the algorithm behaves similarly to the first phase of the insert procedure; if instead the relative distance from $\lambda^*$ is big, we keep zooming in the structure without really reducing the search radius, meaning we could be searching among a huge number of nodes.
+\begin{theo}[Time complexity of Algorithm \ref{alg:search1}]
+    Let $d^* = d(q,\, \lambda^*)$ be the distance from $q$ to the true nearest neighbor and $d_{\min}$ be the minimum pairwise distance of $R \cup \{q\}$.\\
+    Algorithm  \ref{alg:search1} has time complexity $\bigO (P^2 4^\ddim \log \Delta + P(5 \frac{d^*}{d_{\min}})^\ddim)) \subseteq \bigO(4^\ddim ( 16^\ddim \log \Delta + (5 \frac{d^*}{d_{\min}})^\ddim))$.
+\end{theo}
+\begin{proof}
+    We bound separately the complexity of the loop and the last brute force phase.\\
+    Let $j$ be the last iteration of the loop, such that $d(q,\ \lambda) \geq 3 \cdot 2^{l_j+1}$.
+    For each $i < j$ we have that $d(q,\, \lambda) < 3 \cdot 2^{l_i+1}$, so $Q_i \subseteq B(q,\, 4 \cdot 2^{l_i+1})$, hence we can apply Theorem \ref{thm:ddbound} to conclude $\card{Q_i} \leq P 4^\ddim$.
+    By definition of doubling capacity, $C_i \leq P$, so that the total number of visited nodes at each iteration is $\card{Q_{i-1} \cup C_i} \leq P^2 4^\ddim$.\\
+    After iteration $j$, by Lemma \ref{lemma:lastSearch1}, $T \subseteq B(q, \frac{5}{2} d^*)$, and $T$ is $d_{\min}$-separated. We can hence apply again Theorem \ref{thm:ddbound} to obtain the bound $\card{T} \leq P (5 \frac{d^*}{d_{\min}})^\ddim$.
+\end{proof}
 
-Elkin and Kurlin in their work \cite{EK24} addressed this issue by iterating until a certain condition is met about the inclusion radius of $Q_i$, in particular when the term relative the distance from the current $\lambda$ dominates the exponential term.
-We present that algorithm here in a slightly adjusted form as Algorithm \ref{alg:search1Alt}, and we report the claimed time complexity in terms of both the doubling parameters of the metric space and the expansion constant of $R \cup \{q\}$.
+The above result reflects the previous discussion about the behaviour of the algorithm in pathological cases: if $q$ is close to its true nearest neighbor relative to $d_{\min}$, the algorithm behaves similarly to the first phase of the insert procedure; if instead the relative distance from $\lambda^*$ is big, we end up visiting a number of nodes proportional to $(\frac{d^*}{d_{\min}})^\ddim$
 
-\begin{algorithm}
-\caption{searchNearestNeighbor($q$, $\T$)}\label{alg:search1Alt}
-\begin{algorithmic}[1]
-    \Require $\T$ built on set $R \neq \emptyset$
-    \Ensure Returned point is the nearest neighbor of $q$ in $R$.
-    
-    \State $i \leftarrow 0$
-    \State $Q_0 \leftarrow \{r\}$
-    \Comment{$r$ is the root of $\T$.}
-    \State $l_0 \leftarrow +\infty$
-    \Repeat
-        \State $i \leftarrow i+1$
-        \State $l_i \leftarrow \Next{Q_{i-1}}{l_{i-1}}$
-        \State $C_i \leftarrow \Children{Q_{i-1}}{l_i}$
-        \State $\lambda \leftarrow \arg \min_{p \in Q_{i-i} \cup C_i} d(q,\, p)$
-        \State $Q_i \leftarrow \{q \in Q_{i-1} \cup C_i \mid d(q,\, p) < d(q,\, \lambda) + 2^{l_i +1}\}$ 
-    \Until {$d(q,\, \lambda) \geq 3 \cdot 2^{l_i +1}$}
-        \label{alg2:altEndCondition}
-    \State $T \leftarrow \bigcup_{p \in Q_i} \T(p,\, l_i)$
-    \State $\Return \arg \min_{p \in T} d(q,\, p)$
-\end{algorithmic}
-\end{algorithm}
+Elkin and Kurlin in their work \cite{EK24} addressed this issue by iterating until a certain condition is met about the inclusion radius of $Q_i$, similarly to line \ref{alg2:endCondition}.
+We report here the result of their analysis of the algorithm, in terms of both the doubling parameters of the metric space, and the expansion constant of the set $R \cup \{q\}$
 
-\begin{theo}[Correctness and complexity of Algorithm \ref{alg:search1Alt}]
-    Let $c = c(R \cup \{q\})$ be the expansion constant of Definition \ref{def:exp}.\\
-    Algorithm \ref{alg:search1Alt} correctly returns the nearest neighbor of $q$ in time $\bigO(P^2 4^\ddim c^2 \log n) \subseteq \bigO(64^\ddim c^2 \log n)$
+\begin{theo}[Time complexity of Algorithm \ref{alg:search1}]
+    Let $c = c(R \cup \{q\})$ be the expansion constant (Definition \ref{def:exp}) of the set $R \cup \{q\}$.\\
+    Algorithm \ref{alg:search1} has time complexity $\bigO(P^2 4^\ddim c^2 \log n) \subseteq \bigO(64^\ddim c^2 \log n)$
 \end{theo}
 
 \begin{proof} (sketch)\\
-    It's not difficult to be convinced that the algorithm is correct: similarly to Algorithm \ref{alg:search1} the loop never excludes ancestors of the true nearest neigbor, but it is stopped early in order to switch to a brute force strategy for finding $\lambda^*$.\\
-    Elkin and Kurlin in \cite{EK24} Lemma 4.8 proved that a loop condition like the one in line \ref{alg2:altEndCondition} makes the number of iteration $\bigO(c^2 \log n)$.
-    In every iteration, just like Algorithm \ref{alg:search1}, $P^2 4^\ddim$ nodes are considered.
-    In fact since $d(q,\, \lambda) < 3 \cdot 2^{l_i+1}$ during the loop $Q_i \subseteq B(q, 4 \cdot 2^{l_i +1})$, and applying Theorem \ref{thm:ddbound} we obtain $\card{Q_i} \leq P 4^\ddim$.\\
+    Elkin and Kurlin in \cite{EK24} Lemma 4.8 proved that a loop condition similar to the one in line \ref{alg2:endCondition} makes the number of iteration $\bigO(c^2 \log n)$.
+    In every iteration, as previously analysed, $P^2 4^\ddim$ nodes are considered.
     It remains to understand how many nodes are visited after the loop ends.
-    Let $j$ be the last iteration of the loop, for which the condition $d(q,\, \lambda) \geq 3 \cdot 2^{l_i +1}$ in line \ref{alg2:altEndCondition} holds true.
-    It can be proven by triangle inequalities and using the properties of the tree that $T \subseteq B(q,\, \frac{5}{2} d(q,\, \lambda^*))$ for any $u \in T$.
-    By applying the definition of $c = c(R \cup \{q\})$ twice, we obtain that $\card{T} \leq c^2$.\\
+    Let $j$ be the last iteration of the loop.
+    By Lemma \ref{lemma:lastSearch1} $T \subseteq B(q,\, \frac{5}{2} d(q,\, \lambda^*))$.
+    By applying the definition of $c = c(R \cup \{q\})$ twice, we obtain $\card{T} \leq c^2 \card{B_{R\cup \{q\}}(q,\, \frac{5}{8} d(q,\, \lambda^*)} = c^2$.\\
     The total complexity is hence $\bigO(P^2 4^\ddim c^2 \log n + c^2) = \bigO(P^2 4^\ddim c^2 \log n)$
 \end{proof}
 
