@@ -10,11 +10,28 @@ The generality of the problem makes it of high interest for multiple application
 \end{itemize}
 
 By finding all $k$ points closest to $q$ we mean the following: let $d_1 \leq d_2 \leq \dots \leq d_n$ be the distances from $q$ to the points in $R$, sorted in nondecreasing order.
-The $k$-nearest neighbors set of $q$ is $NN_k(q) = \{p \in R \mid d(p, q) \leq d_k\}$, and solving the $k$-Nearest Neighbors problem consists in finding $NN_k(q)$.\\
-It's often acceptable to return any subset of the first $k$ points of $NN_k(q)$, disregarding potential points at the same distance as the furthest point from $q$ in the set.
-By using a max-heap, it is easy to solve the problem in $\bigO(n \log k)$ time by scanning $R$.
-While simple, this algorithm has unacceptable performance for big reference sets $R$; it is also worth noting that the $\bigO(\cdot)$ notation hides any complexity related to the computation of the distance function, which is, for the Euclidean space, linear in the dimension of the space.
-Various data structures have thus been proposed to solve the problem in sublinear time.\\
+The $k$-nearest neighbors set of $q$ is $NN_R(q,\,k) = \{p \in R \mid d(p, q) \leq d_k\}$, and solving the $k$-Nearest Neighbors problem consists in finding $NN_R(q,\,k)$.
+It's often acceptable to return any subset of the first $k$ points of $NN_R(q,\,k)$, disregarding potential points at the same distance as the furthest point from $q$ in the set.\\
+By using a max-heap \cite{cormen2022introduction}, it is easy to solve the problem in $\bigO(n \log k)$ time by scanning $R$, as seen in Algorithm \ref{alg:bfNN}.
+While simple, this algorithm has unacceptable performance for big reference sets $R$; it is also worth noting that the $\bigO(\cdot)$ notation hides any complexity related to the computation of the distance function, which, in the case of the Euclidean space, is linear in the dimension of the space.\\
+
+\begin{algorithm}
+\caption{bruteForceKNearestNeighbors($q$, $S$, $k$)}\label{alg:bfNN}
+\begin{algorithmic}[1]
+    \Require finite $S \in (\Universe,\, d)$
+    \Ensure Returned points are in $NN_S(q,\, k)$
+    \State $H \leftarrow$ empty max-heap
+    \ForAll {$p \in S$}
+        \State insert $p$ in $H$ with key $d(q,\, p)$
+        \If {$\card{H} > k$}
+            \State remove from $H$ the point with maximum key
+        \EndIf
+    \EndFor
+    \State \Return the points in $H$ in reverse extraction order
+\end{algorithmic}
+\end{algorithm}
+
+Various data structures have thus been proposed to solve the problem in sublinear time.
 For example, KD-trees partition the space using hyperplanes to create a hierarchical structure.
 In the best-case scenario, specifically in low-dimensional spaces with well-distributed data, KD-trees can reduce the query time to $\bigO(\log n)$.
 However, they suffer significantly from the "curse of dimensionality": as the dimensionality of the space increases, the algorithm ends up visiting a number of nodes that is exponential in the dimension of the host space, significantly degrading performance.\\
@@ -22,7 +39,7 @@ Another popular approach is Locality-Sensitive Hashing (LSH), which uses hash fu
 While LSH is very fast and can handle high-dimensional data, it is a probabilistic method, meaning it may not always return the true nearest neighbors, and improving its precision usually requires more space to store additional hash tables.\\
 
 In this report we study a variation of the Cover Tree \cite{BKL06} tailored to exact nearest neighbor search.
-The structure remains compact, but the analysis is carried out in a metric setting through the doubling dimension of the host space.
+The structure remains compact, but the analysis is carried out in a metric setting through the doubling dimension and capacity of the host space.
 
 
 \subsection{Previous work}
