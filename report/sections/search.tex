@@ -5,7 +5,7 @@ We treat separately the cases $k=1$ and generic $k$, since the single-nearest-ne
 
 \subsection{Nearest Neighbor Search}
 
-The idea behind the search algorithm is essentially the same as the phase 1 of the insertions procedure: we iteratively descend the tree, keeping track of a certain subset of candidates at each visited level, and only considering the children of those candidates when analyzing the next level.
+The idea behind the search algorithm is essentially the same as the loop of the insertions procedure: we iteratively descend the tree, keeping track of a certain subset of candidates at each visited level, and only considering the children of those candidates when analyzing the next level.
 
 
 \begin{algorithm}
@@ -33,7 +33,7 @@ The idea behind the search algorithm is essentially the same as the phase 1 of t
 \end{algorithm}
 
 
-Other than the end condition of the loop, the most important difference from the first phase of Algorithm \ref{alg:insert} is the inclusion radius of $Q_i$ in line \ref{alg2:QiCondition}.
+Other than the end condition of the loop, the most important difference from Algorithm \ref{alg:insert} is the inclusion radius of $Q_i$ in line \ref{alg2:QiCondition}.
 At every iteration $i$, $\lambda$ is the current best estimate of $\nn_1$ the nearest neighbor of $q$, while the added $2^{l_i +1}$ radius is necessary to ensure we are not pruning from the search nodes that have $\nn_1$ in their lower subtrees.
 This change is justified by the following lemma.
 
@@ -73,14 +73,14 @@ This change is justified by the following lemma.
     If the nearest neigbor is not unique, the algorithm returns any point at minimum distance from $q$, hence the algorithm is correct.
 \end{proof}
 
-While the correctness of Algorithm \ref{alg:search1} is straightforward by adequately applying the properties of the tree and the triangle inequality, the analysis is definitely trickier.
+While the correctness of Algorithm \ref{alg:search1} is straightforward by adequately applying the properties of the tree and the triangle inequality, the complexity analysis is definitely trickier.
 In fact, if there were no end condition for the loop (line \ref{alg:search1}) the selection radius of $Q_i$ would have no guarantee of consistently shrinking exponentially at every iteration.
-Although still correct, this algorithm (proposed initially by Beygelzimer et al. \cite{BKL06}) would potentially iterate without meaningfully reducing the search radius.
+Although still correct, this modified algorithm (proposed initially by Beygelzimer et al. \cite{BKL06}) would potentially iterate without meaningfully reducing the search radius.
+
 Suppose for example that the points of $R$ were scattered near the boundary of the ball $B(q, r)$ for some $r$, not necessarely all at the same distance from $q$, but in such a way that $0 < d(q,\, \nn_1) \leq r$ is much closer to $r$ than to 0.
 Then after the initial iterations where the search radius shrinks with $2^{l_i+1}$, the radius is dominated by $d(q,\, \lambda)$ and hardly gets smaller as the algorithm converges to the correct nearest neighbor.
 While pathological, this is a case where the metric we use to analyze the performance, the doubling dimenstion $\ddim$ of $(\Universe$,\, d), is limited by its generality of application.\\
-The introduction of the condition in line \ref{alg2:endCondition} \cite{EK24} ensures that the search radius is always dominated by the exponential term, while keeping a relatively small number of nodes visited by brute force.
-The following lemma will be used for the analysis of the time complexity of the algorithm.
+The introduction of the condition in line \ref{alg2:endCondition} \cite{EK24} ensures that the search radius is always dominated by the exponential term, while keeping a relatively small number of nodes visited by brute-forcing the search.
 
 \begin{lemma}\label{lemma:lastSearch1}
     Let $d^* = d(q,\, \nn_1)$ be the distance between q and the nearest neighbor.
@@ -123,10 +123,9 @@ The following lemma will be used for the analysis of the time complexity of the 
     After iteration $j$, by Lemma \ref{lemma:lastSearch1}, $T \subseteq B(q, \frac{5}{2} d^*)$, and $T$ is $d_{\min}$-separated. We can hence apply again Theorem \ref{thm:ddbound} to obtain the bound $\card{T} \leq P (\frac{5}{2} \frac{d^*}{d_{\min}})^\ddim$.
 \end{proof}
 
-The above result reflects the previous discussion about the behaviour of the algorithm in pathological cases: if $q$ is close to its nearest neighbor relative to $d_{\min}$, the algorithm behaves similarly to the first phase of the insert procedure; if instead the relative distance from $\nn_1$ is big, we end up visiting a number of nodes proportional to $(\frac{d^*}{d_{\min}})^\ddim$
+The above result reflects the previous discussion about the behaviour of the algorithm in pathological cases: if $q$ is close to its nearest neighbor relative to $d_{\min}$, the algorithm behaves similarly to the insertion procedure; if instead the relative distance from $\nn_1$ is big, we end up visiting a number of nodes proportional to $(\frac{d^*}{d_{\min}})^\ddim$.\\
 
-Elkin and Kurlin in their work \cite{EK24} addressed this issue by iterating until a certain condition is met about the inclusion radius of $Q_i$, similarly to line \ref{alg2:endCondition}.
-We report here the result of their analysis of the algorithm, in terms of both the doubling parameters of the metric space, and the expansion constant of the set $R \cup \{q\}$
+We also report here the resulst of analysis of the algorithm in terms of both the doubling parameters of the metric space, and the expansion constant of the set $R \cup \{q\}$
 
 \begin{theo}[Time complexity of Algorithm \ref{alg:search1}]
     Let $c = c(R \cup \{q\})$ be the expansion constant (Definition \ref{def:exp}) of the set $R \cup \{q\}$.\\
@@ -147,8 +146,10 @@ We report here the result of their analysis of the algorithm, in terms of both t
 
 Algorithm \ref{alg:searchK} is the procedure that returns the $k$-nearest neighbors of $q$ in $R$.
 The basic structure of the algorithm is the same as finding the Nearest Neighbor in Algorithm \ref{alg:search1}, altough generalized.
+
 At each iteration, we identify a so called \textbf{$\lambda$-point}, which allows to define a suitable search radius for the inclusion in $Q_i$ (line \ref{alg3:QiCondition}).
-After reaching a certain end condition (line \ref{alg3:endCondition}), we collect all the nodes in the subtrees of the points selected in the last iteration, and use the brute force procedure of Algorithm \ref{alg:bfNN} to find $NN_R(q,\, k)$.\\
+After reaching a certain end condition (line \ref{alg3:endCondition}), we collect all the nodes in the subtrees of the points selected in the last iteration, and use the brute force procedure of Algorithm \ref{alg:bfNN} to find $NN_R(q,\, k)$.
+
 The analysis will also be similar as in the $k=1$ case: during the iterations of the algorithm, we will bound the number of nodes taken in consideration, and after the last iteration every point considered will be within a ball centered at $q$ with radius proportional to $d(q,\, \nn_k)$, where $\nn_k$ is the $k$-th nearest neighbor.
 
 \begin{algorithm}

@@ -32,46 +32,41 @@ It's helpful to notice that $\Next{q}{l}$ returns the highest level among all th
 Once we identify an appropriate level $l'$ with the function $\Next{Q}{l}$, we visit only the nodes $Q \cup \Children{Q}{l'}$ of that level.
 
 \subsection{Insertion}
-The insertion procedure described in Algorithm \ref{alg:insert} supposes we have already built a CCT $\T$ for a reference set $R$, and we want to insert a new point $p \notin R$. Building a CCT from scratch can be done by inserting the points of $R$ one by one; we assume the first-point insertion is handled separately and therefore the procedure below requires $\T$ to be non-empty.
-The procedure is subdivided into two phases:
-\begin{enumerate}
-    \item We first iteratively descend the tree starting from the root. At each iteration $i$, we consider a level $l_i$ and build a set $Q_i$ of candidate ancestors of $p$ at level $l_i$. The candidates are selected by considering the children of the candidates from the previous iteration and checking if they satisfy the properties of the structure with respect to $p$ (Theorem \ref{thm:discdist}).
-    \item Once we have finished with the first phase, we ascend the tree revisiting the candidates of each level, stopping when we find a candidate that can be the parent of $p$ at the current level (Lemma \ref{lemma:childdist}).
-\end{enumerate}
+The insertion procedure described in Algorithm \ref{alg:insert} supposes we have already built a CCT $\T$ for a reference set $R$, and we want to insert a new point $p \notin R$.
+Building a CCT from scratch can be done by inserting the points of $R$ one by one; we assume the first-point insertion is handled separately and therefore the procedure below requires $\T$ to be non-empty.\\
+The procedure iteratively descends the tree starting from the root.
+At each iteration $i$, we consider a level $l_i$ and build a set $Q_i$ of candidate ancestors of $p$ at level $l_i$.
+The candidates are selected by considering the children of the candidates from the previous iteration and checking if they satisfy the properties of the structure with respect to $p$ (in particular, the \textit{containment} property of Theorem \ref{thm:discdist}).
+After building the set of candidates $Q_i$, we check if one of its points is a valid parent for $p$, and if so we assign it as such, eventually refining our selection at a later iteration.
+
 
 \begin{algorithm}
 \caption{insertPoint($p$, $\T$)}\label{alg:insert}
 \begin{algorithmic}[1]
     \Require $\T$ built on set $R \neq \emptyset$, $p \notin R$
     \Ensure $\T$ built on set $R \cup \{p\}$
-    \LComment{Phase 1: descend the tree and build the candidate sets.}
+
     \State $i \leftarrow 0$
+    \State $l_0 \leftarrow +\infty$
     \State $Q_0 \leftarrow \{r\}$
     \Comment{$r$ is the root of $\T$.}
-    \State $l_0 \leftarrow +\infty$
+    \State $\parent{p} \leftarrow r$
     \While {$\Next{Q_i}{l_i} > -\infty$}
         \State $i \leftarrow i+1$
         \State $l_i \leftarrow \Next{Q_{i-1}}{l_{i-1}}$
         \State $C_i \leftarrow \Children{Q_{i-1}}{l_i}$
         \State $Q_i \leftarrow \{q \in Q_{i-1} \cup C_i \mid d(p,\, q) < 2^{l_i +1}\}$ \label{alg1:QiCondition}
+        \If {$Q_i \neq \emptyset \land \min_{q \in Q_i} d(p,\, q) < 2^{l_i}$}
+            \State $\parent{p} \leftarrow \arg\min_{q \in Q_i} d(p, q)$
+        \EndIf
     \EndWhile
-    \LComment{Phase 2: ascend the tree to find the parent.}
-    \If {$Q_i = \emptyset$}
-        \State $i \leftarrow i-1$
-        \Comment{The last $Q_i$ may be empty.}
-    \EndIf
-    \State $\lambda \leftarrow \arg\min_{q \in Q_i} d(p, q)$
-    \While {$d(p, \lambda) \geq 2^{l_i}$} \label{alg1:loop}
-        \State $i \leftarrow i-1$
-        \State $\lambda \leftarrow \arg\min_{q \in Q_i} d(p, q)$
-    \EndWhile
-    \LComment{Here $\lambda$ is the parent of $p$.}
-    \State $\parent{p} \leftarrow \lambda$
+    
     \State $\lvl{p} \leftarrow \lvlfunc{p}{\lambda}$ \label{alg1:lvlfunc}
 \end{algorithmic}
 \end{algorithm}
 
-To prove that the algorithm is correct, we introduce the following lemma.
+
+To prove the correctness of the algorithm, we introduce the following lemma.
 
 \begin{lemma} \label{lemma:QiAll}
     At every iteration $i$, the sets $Q_i$ contains every point $q \in \T_{l_i}$ with $d(p,\, q) < 2^{l_i +1}$.
@@ -107,37 +102,36 @@ To prove that the algorithm is correct, we introduce the following lemma.
     In both cases we reach a contradiction, so $q\in Q_i$ and the induction is complete.
 \end{proof}
 
+A corollary of the previous lemma is that during the execution of Algorithm \ref{alg:insert} we will visit every relevant level $l_i$ at which new points may be selected as the parent of $p$.
+This is because missing on any relevant point $u$ means missing on his whole chain of ancestors up to the root $r$, which is however included in the very first candidate set $Q_0$.
+
 \begin{theo}[Correctness of Algorithm \ref{alg:insert}]
     Algorithm \ref{alg:insert} correctly inserts a new point $p$ in $\T$.
 \end{theo}
 \begin{proof}
     Assume $\T \neq \emptyset$.
-    Let the first phase produce candidate sets $Q_0,\dots,Q_t$ with associated levels $l_0>l_1>\dots>l_t$, where $Q_t$ is the last computed set (possibly empty).
-    After the adjustment for an empty last set the second phase terminates at some index $j\le t$ with a chosen parent $\lambda\in Q_j$ satisfying $d(p,\lambda)<2^{l_j}$.
+    Let the first phase produce candidate sets $Q_0,\dots,Q_t$ with associated levels $l_0>l_1>\dots>l_t$, where $Q_t$ is the last computed set.
+    Notice how the parent $\parent{p}$ is selected at the lowest visited level $l_j$ for which the condition $d(p,\, \parent{p}) < 2^{l_j}$ holds.
 
     Since in line \ref{alg1:lvlfunc} we assign a level to $p$ using the level selection function of Theorem \ref{thm:lvlfunc}, both the \textit{covering} and \textit{consistency} properties are satisfied.
-    In order to verify if the \textit{separation} property holds we need to verify that $d(p, u) \geq 2^l$ for any $l < \lvl{p}$ and $u \in \T_l$.\\
-    Fix any level $l<l_j$ and any node $u \in \T_l$.
-    If $d(p,u)<2^{l+1}$ then, by Lemma \ref{lemma:QiAll}, $u$ would have been included in the candidate set $Q_l$ during the first phase.
-    The second phase inspects candidates from lower to higher levels and did not stop at any such level $l$, hence no candidate at level $l$ satisfied the stopping inequality: every point at level $l$ is at distance at least $2^l$ from $p$.
-    Since this argument holds for any level $l < l_j$, and by \textit{consistency} $\lvl{p} < l_j$ (verified above), then the \textit{separation} condition is verified.
+    In order to verify if the \textit{separation} property holds we need to verify that $d(p,\, u) \geq 2^l$ for any $l < \lvl{p}$ and $u \in \T_l$.\\
+    By Lemma \ref{lemma:QiAll}, in later iterations of the algorith $i > j$ the set $Q_i$ contains every point $u \in \T_{l_i}$ at distance $d(p, u) < 2^{l_i +1}$, but since the selection of $\parent{p}$ doesn't update, each one of those points will be at distance $d(p,\, u) \geq 2^{l_i}$.
+    We are not skipping any relevant level, so the property holds for any level $l < l_j$ and point $u \in T_l$.
 
-    Combining these properties shows that inserting $p$ as a child of $\lambda$ yields a valid CCT, so the algorithm is correct.
+    Since the addition of $p$ respect the three properties defining the CCT, the algorithm is correct.
 \end{proof}
 
 \begin{theo}[Time complexity of Algorithm \ref{alg:insert}]
     Algorithm \ref{alg:insert} has time complexity $\bigO(P^2 \log \Delta)$.
 \end{theo}
 \begin{proof}
-    The algorithm consists of two phases, each iterating over a sequence of levels from $\LT$.
-    By Theorem \ref{thm:heightbound}, there are at most $\bigO(\log \Delta)$ distinct levels, so each phase performs $\bigO(\log \Delta)$ iterations.
-    The first phase dominates both time and space complexities.
+    We bound the number of nodes visited at every iteration, and the number of iterations.
 
     At each iteration $i$, the algorithm operates on candidate sets $Q_i$, which are $2^{l_i}$-separated sets contained in a ball of radius $2^{l_i+1}$.
     By definition of doubling capacity, we have $\card{Q_i} \leq P$.
 
     When transitioning from iteration $i-1$ to $i$, each point $q \in Q_{i-1}$ may contribute its children at level $l_i$.
     Since these children lie within distance $2^{l_i+1}$ of $q$, we also have $\card{\Children{q}{l_i}} \leq P$.
-    Therefore, the total number of candidate nodes considered at each iteration $i$ is at most $\card{Q_{i-1} \cup C_i} \leq P^2 \leq 16^{\ddim}$.\\
-    Since every iteration $i$ visits a different level in the level set of the tree, $i \in \LT$ and we perform $\bigO(\log \Delta)$ iterations, each processing at most $P^2$ nodes, so the total time complexity is $\bigO(P^2 \log \Delta)$.
+    Therefore, the total number of candidate nodes considered at each iteration $i$ is at most $\card{Q_{i-1} \cup C_i} \leq P^2$.\\
+    Since every iteration $i$ visits a different level in the level set of the tree, by Theorem \ref{thm:heightbound} we perform at most $\card{\LT} = \bigO(\log \Delta)$ iterations, each processing at most $P^2$ nodes, so the total time complexity is $\bigO(P^2 \log \Delta)$.
 \end{proof}
