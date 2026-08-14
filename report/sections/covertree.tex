@@ -9,7 +9,7 @@ The formulation used here relies on open balls to keep some inequalities and equ
 
 \subsection{Implicit Cover Tree}
 
-A Cover Tree $\T$ is a conceptually infinite tree structure built on top of the reference set $R$, where each node $u$ of the tree is associated with a unique point $\point u \in R$.
+A Cover Tree $\T$ is a conceptually infinite tree structure built on top of the reference set $R$, where each node $u$ of the tree is associated with a unique point denoted $\point u \in R$.
 It is a hierarchical structure, in the sense that each node is also associated with a level $l \in \mathbb Z$, and all the nodes at level $l$ have specific geometric properties that relate them to the nodes at adjacent levels.
 We will give a formal definition of the structure in this section, but the main idea is that each level $l$ of the tree contains a $2^l$-separated subset of $R$, and for every level each node $u$ has a parent $v$ in the upper level such that $\point u$ is not too far from $\point v$ (depending on $l$).
 We will refer to the level of a node $u$ as $\lvl u$ and to its parent as $\parent u$; when talking about distances between nodes, we will always mean the distance between the points associated with those nodes $d(u, v) = d(\point u, \point v)$.\\
@@ -33,7 +33,7 @@ When this happens, we say that $u$ is a \textbf{self child} of its parent, and t
 When the parent is associated with a different point, then $\lvl{u}$ is the first level at which $\point u$ appears, and must then reappear in all lower levels as well, through self children.
 The \textit{separation} property tells us that each cover set $\T_l$ is a $2^l$-separated set.\\
 \par
-A realistic implementation avoids storing a node for every level, as it would require an infinite amount of memory.
+A realistic implementation avoids storing a node for every level, as it would require an unbounded amount of memory.
 It's possible to simply store a node only when it has more than one child in the implicit tree, meaning it has a child other than the self child.
 This is the original approach used by Beygelzimer et al. \cite{BKL06} and it can be shown that the required space is $\Theta(n)$.\\
 
@@ -49,7 +49,7 @@ The tree will have root $r \in R$; for convenience we denote the set of points e
 
 
 \begin{defn}[Compressed Cover Tree]
-    A \textbf{Compressed Cover Tree} $\T$ built on a reference set $R \subseteq (\Universe, d)$ associates to each node $u \in R^*$ a \textbf{level} $\lvl{u} \in \mathbb{Z}$ and a \textbf{parent} $\parent{u} \in R$ with the foillowing properties:
+    A \textbf{Compressed Cover Tree} $\T$ built on a reference set $R \subseteq (\Universe, d)$ associates to each node $u \in R^*$ a \textbf{level} $\lvl{u} \in \mathbb{Z}$ and a \textbf{parent} $\parent{u} \in R$ with the following properties:
     \begin{itemize}
         \item \textbf{Consistency}: for every point $p \in R^*$ we have that $\lvl p < \lvl{\parent p}$.
         \item \textbf{Covering}: for every point $p \in R^*$ we have that $d(p, \parent p) < 2^{\lvl p+1}$.
@@ -58,11 +58,11 @@ The tree will have root $r \in R$; for convenience we denote the set of points e
 \end{defn}
 
 It is easy to see the correspondence between this definition and the definition of the conceptual cover tree: the \textit{covering} and \textit{separation} properties are equivalent, while the \textit{nesting} property is trivially satisfied by definition of the level.
-The \textit{consistency} property was added to avoid situations where two nodes are the parent of one another, violating the structure of a tree.\\
+The \textit{consistency} property was added to avoid situations where two nodes are the parent of each other, violating the structure of a tree.\\
 An immediate property that arises from the definition is that the level assigned to a node is completely determined by the distance to its assigned parent.
 \begin{theo}[Level selection function]\label{thm:lvlfunc}
     Let $\T$ be a CCT built on the reference set $R$.\\
-    Then, the level of any point $p \in R^*$ is a \textbf{function of distance} from its parent:
+    Then, the level of any point $p \in R^*$ is a \textbf{function of distance} to its parent:
     \[\lvl p = \lvlfunc{p}{\parent{p}}\]
     and is thus not freely assignable.
 \end{theo}
@@ -81,7 +81,7 @@ An immediate property that arises from the definition is that the level assigned
         \lvl{p} \leq \log_2 d(p, \parent{p})
         \tag{2}
     \]
-    By taking in consideration the fact that the level of a node is an integer, $\lvl p = \lvlfunc{p}{\parent{p}}$ is the unique value that satisfies both (1) and (2).
+    Taking into consideration the fact that the level of a node is an integer, $\lvl p = \lvlfunc{p}{\parent{p}}$ is the unique value that satisfies both (1) and (2).
 \end{proof}
 
 \subsection{Properties}
@@ -100,13 +100,13 @@ It is obtained by pruning from $\T(p)$ any branches that come from points $q \in
     \]
 \end{defn}
 Notice that the root of a lower subtree $\T(p, l)$ is still $p$, but all its proper descendants have level strictly less than $l$; we can thus consider the level of $p$ to be $l$ for the purpose of the geometric properties of the lower subtree, while the rest of the tree remains unchanged.\\
-Coming from the definition of the CCT we can derive the following properties, which will be useful for the algorithms and their analysis.
+From the definition of the CCT, we can derive the following properties, which will be useful for the algorithms and their analysis.
 \begin{lemma}\label{lemma:childdist}
     Let $\T$ be a CCT built on $R$, and consider a point $p \in R$.\\
     Then $\forall q \in \children p$, we have $d(p, q) < 2^{\lvl p}$.
 \end{lemma}
 \begin{proof}
-    By applying both the \textit{covering} and the \textit{consistency} properties it's easy to see that $d(p, q) = d(q, \parent q) < 2^{\lvl q + 1} \leq 2^{\lvl p}$.
+    By applying both the \textit{covering} and the \textit{consistency} properties it follows immediately that $d(p, q) = d(q, \parent q) < 2^{\lvl q + 1} \leq 2^{\lvl p}$.
 \end{proof}
 
 Lemma \ref{lemma:childdist} states that the children of $p$ are completely contained in the open ball $B(p, 2^{\lvl p})$; we can extend this line of reasoning to the whole lower subtree $\T(p, l)$ for any $l \leq \lvl p$.
@@ -132,9 +132,8 @@ Lemma \ref{lemma:childdist} states that the children of $p$ are completely conta
 
 \subsubsection{Height of the tree}
 Another key ingredient for the analysis of the algorithms discussed further on is the height of the tree.
-Before defining and bounding the height of a CCT, we discuss the levels assigned to a point of the tree.
-
-The height of a CCT is nothing but the number of unique levels of its points, root excluded.
+Before defining and bounding the height of a CCT, we discuss the levels assigned to a point of the tree.\\
+We define the height of a CCT as the number of distinct levels occupied by its non-root points.
 
 \begin{defn}[Level set and height]
     Let $\T$ be a CCT built on the reference set $R$.\\
@@ -168,4 +167,4 @@ We now derive a bound on the height of the tree in terms of the aspect ratio of 
             &= 1 + \ceil{\log_2(\Delta)}
     \end{align*}
 \end{proof}
-An insteresting fact derived by applying the result of Theorem \ref{thm:aspectratio} to the previous theorem is that the height bound cannot be tighter than $\frac{1}{\ddim} \log_2 n -1$
+An interesting fact derived by applying the result of Theorem \ref{thm:aspectratio} to the previous theorem is that the height bound of Theorem \ref{thm:heightbound} cannot be tighter than $\frac{1}{\ddim} \log_2 n -1$

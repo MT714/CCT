@@ -12,7 +12,7 @@ In the definitions below, we always suppose that the $\max$ function returns the
     \[
         \Next{q}{l} = \max_{\substack{u \in \children q \\ \lvl u < l}} \lvl{u}
     \]
-    returns the level of the highest child of $q$ lower than level $l$ ($-\infty$ if $\children q = \emptyset$).\\
+    returns the highest level among the children of $q$ whose level is lower than $l$ ($-\infty$ if $\children q = \emptyset$).\\
     The function is extended to a set $Q$ ($-\infty$ if $Q = \emptyset$):
     \[
         \Next{Q}{l} = \max_{q \in Q} \mathit{Next}(q,\, l)
@@ -32,7 +32,7 @@ It's helpful to notice that $\Next{q}{l}$ returns the highest level among all th
 Once we identify an appropriate level $l'$ with the function $\Next{Q}{l}$, we visit only the nodes $Q \cup \Children{Q}{l'}$ of that level.
 
 \subsection{Insertion}
-The insertion procedure described in Algorithm \ref{alg:insert} supposes we have already built a CCT $\T$ for a reference set $R$, and we want to insert a new point $p \notin R$.
+The insertion procedure described in Algorithm \ref{alg:insert} assumes we have already built a CCT $\T$ for a reference set $R$, and we want to insert a new point $p \notin R$.
 Building a CCT from scratch can be done by inserting the points of $R$ one by one; we assume the first-point insertion is handled separately and therefore the procedure below requires $\T$ to be non-empty.\\
 The procedure iteratively descends the tree starting from the root.
 At each iteration $i$, we consider a level $l_i$ and build a set $Q_i$ of candidate ancestors of $p$ at level $l_i$.
@@ -61,7 +61,7 @@ After building the set of candidates $Q_i$, we check if one of its points is a v
         \EndIf
     \EndWhile
     
-    \State $\lvl{p} \leftarrow \lvlfunc{p}{\lambda}$ \label{alg1:lvlfunc}
+    \State $\lvl{p} \leftarrow \lvlfunc{p}{\parent{p}}$ \label{alg1:lvlfunc}
 \end{algorithmic}
 \end{algorithm}
 
@@ -69,7 +69,7 @@ After building the set of candidates $Q_i$, we check if one of its points is a v
 To prove the correctness of the algorithm, we introduce the following lemma.
 
 \begin{lemma} \label{lemma:QiAll}
-    At every iteration $i$, the sets $Q_i$ contains every point $q \in \T_{l_i}$ with $d(p,\, q) < 2^{l_i +1}$.
+    At every iteration $i$, the set $Q_i$ contains every point $q \in \T_{l_i}$ with $d(p,\, q) < 2^{l_i +1}$.
 \end{lemma}
 \begin{proof}
     We prove the claim by induction on $i$.
@@ -81,7 +81,7 @@ To prove the correctness of the algorithm, we introduce the following lemma.
 
     \begin{itemize}
         \item If $\lvl{q}>l_i$, then consider the previous iteration with corresponding level $l_{i-1}$.\\
-        Since $l_{i-1} > l_i$ have that
+        Since $l_{i-1} > l_i$ we have that
         \[
             d(p, q) < 2^{l_i +1} < 2^{l_{i-1} +1}
         \]
@@ -103,7 +103,8 @@ To prove the correctness of the algorithm, we introduce the following lemma.
 \end{proof}
 
 A corollary of the previous lemma is that during the execution of Algorithm \ref{alg:insert} we will visit every relevant level $l_i$ at which new points may be selected as the parent of $p$.
-This is because missing on any relevant point $u$ means missing on his whole chain of ancestors up to the root $r$, which is however included in the very first candidate set $Q_0$.
+This is because if a relevant point $u$ were omitted, then its entire chain of ancestors up to the root would also be omitted, which is not possible since the root $r$ included in the very first candidate set $Q_0$.
+
 
 \begin{theo}[Correctness of Algorithm \ref{alg:insert}]
     Algorithm \ref{alg:insert} correctly inserts a new point $p$ in $\T$.
@@ -115,10 +116,10 @@ This is because missing on any relevant point $u$ means missing on his whole cha
 
     Since in line \ref{alg1:lvlfunc} we assign a level to $p$ using the level selection function of Theorem \ref{thm:lvlfunc}, both the \textit{covering} and \textit{consistency} properties are satisfied.
     In order to verify if the \textit{separation} property holds we need to verify that $d(p,\, u) \geq 2^l$ for any $l < \lvl{p}$ and $u \in \T_l$.\\
-    By Lemma \ref{lemma:QiAll}, in later iterations of the algorith $i > j$ the set $Q_i$ contains every point $u \in \T_{l_i}$ at distance $d(p, u) < 2^{l_i +1}$, but since the selection of $\parent{p}$ doesn't update, each one of those points will be at distance $d(p,\, u) \geq 2^{l_i}$.
+    By Lemma \ref{lemma:QiAll}, in later iterations of the algorithm $i > j$ the set $Q_i$ contains every point $u \in \T_{l_i}$ at distance $d(p, u) < 2^{l_i +1}$, but since the selection of $\parent{p}$ doesn't update, each one of those points will be at distance $d(p,\, u) \geq 2^{l_i}$.
     We are not skipping any relevant level, so the property holds for any level $l < l_j$ and point $u \in T_l$.
 
-    Since the addition of $p$ respect the three properties defining the CCT, the algorithm is correct.
+    Since the insertion of $p$ respects the three properties defining the CCT, the algorithm is correct.
 \end{proof}
 
 \begin{theo}[Time complexity of Algorithm \ref{alg:insert}]

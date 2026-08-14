@@ -1,7 +1,7 @@
 \section{Introduction}\label{sec:intro}
 
-Given a reference set $R$ in an ambient metric space $(\Universe, d)$, the $k$-nearest neighbors search problem consists in finding the set of all points in $R$ that are among the $k \geq 1$ closest to a given query point $q \in \Universe$.
-The generality of the problem makes it of high interest for multiple applications, just to list a few:
+Given a reference set $R$ in an ambient metric space $(\Universe, d)$, the $k$-nearest neighbors search problem consists of finding the set of all points in $R$ that are among the $k \geq 1$ closest to a given query point $q \in \Universe$.
+The generality of the problem makes it relevant to a wide range of applications, to name a few:
 \begin{itemize}
     \item \textbf{Information retrieval}: retrieval of resources that best match a given query.
     \item \textbf{Plagiarism detection}: identify documents with similar structure.
@@ -11,9 +11,9 @@ The generality of the problem makes it of high interest for multiple application
 
 By finding all $k$ points closest to $q$ we mean the following: let $d_1 \leq d_2 \leq \dots \leq d_n$ be the distances from $q$ to the points in $R$, sorted in nondecreasing order.
 The $k$-nearest neighbors set of $q$ is $NN_R(q,\,k) = \{p \in R \mid d(p, q) \leq d_k\}$, and solving the $k$-Nearest Neighbors problem consists in finding $NN_R(q,\,k)$.
-It's often acceptable to return any subset of the first $k$ points of $NN_R(q,\,k)$, disregarding potential points at the same distance as the furthest point from $q$ in the set.\\
+It is often acceptable to return any subset of the first $k$ points of $NN_R(q,\,k)$, disregarding potential points at the same distance as the furthest point from $q$ in the set.\\
 By using a max-heap \cite{cormen2022introduction}, it is easy to solve the problem in $\bigO(n \log k)$ time by scanning $R$, as seen in Algorithm \ref{alg:bfNN}.
-While simple, this algorithm has unacceptable performance for big reference sets $R$; it is also worth noting that the $\bigO(\cdot)$ notation hides any complexity related to the computation of the distance function, which, in the case of the Euclidean space, is linear in the dimension of the space.\\
+While simple, this algorithm has unacceptable performance for large reference sets $R$; it is also worth noting that the $\bigO(\cdot)$ notation hides any complexity related to the computation of the distance function, which, in the case of the Euclidean space, is linear in the dimension of the space.\\
 
 \begin{algorithm}
 \caption{bruteForceKNearestNeighbors($q$, $S$, $k$)}\label{alg:bfNN}
@@ -34,9 +34,9 @@ While simple, this algorithm has unacceptable performance for big reference sets
 Various data structures have thus been proposed to solve the problem in sublinear time.
 For example, KD-trees partition the space using hyperplanes to create a hierarchical structure.
 In the best-case scenario, specifically in low-dimensional spaces with well-distributed data, KD-trees can reduce the query time to $\bigO(\log n)$.
-However, they suffer significantly from the "curse of dimensionality": as the dimensionality of the space increases, the algorithm ends up visiting a number of nodes that is exponential in the dimension of the host space, significantly degrading performance.\\
+However, they suffer significantly from the "curse of dimensionality": as the dimensionality increases, the number of nodes visited can grow rapidly, eventually approaching a linear scan in high dimensions.\\
 Another popular approach is Locality-Sensitive Hashing (LSH), which uses hash functions to map nearby points into the same "buckets" with high probability.
-While LSH is very fast and can handle high-dimensional data, it is a probabilistic method, meaning it may not always return the true nearest neighbors, and improving its precision usually requires more space to store additional hash tables.\\
+LSH is commonly used for approximate nearest neighbor search and therefore does not, in its standard formulation, guarantee exact answers.\\
 
 In this report we study a variation of the Cover Tree \cite{BKL06} tailored to exact nearest neighbor search.
 The structure remains compact, but the analysis is carried out in a metric setting through the doubling dimension and capacity of the host space.
@@ -45,7 +45,7 @@ The structure remains compact, but the analysis is carried out in a metric setti
 \subsection{Previous work}
 
 Cover Trees were first proposed by Beygelzimer et al. \cite{BKL06}, building on the navigating-nets data structure proposed by Krauthgamer and Lee \cite{KL04}.\\
-Cover Trees were then refined into Compressed Cover Trees by Elkin and Kurlin \cite{EK24}, providing a lighter data structure and analyzing the complexity of the algorithms for finding the exact and $(1+\epsilon)$-approximate $k$-nearest neighbors in terms of the \textbf{expansion constant $c(R)$}.\\
+Cover Trees were then refined into Compressed Cover Trees by Elkin and Kurlin \cite{EK24}, providing a more compact data structure and analyzing the complexity of the algorithms for finding the exact and $(1+\epsilon)$-approximate $k$-nearest neighbors in terms of the \textbf{expansion constant $c(R)$}.\\
 The present report follows the same structural idea but focuses on exact search and on complexity bounds expressed with the doubling dimension $\ddim$ of the metric space.\\
 For notational clarity, let the open ball of radius $r>0$ centered at a point $p \in \Universe$ be $B(p,r) = \{q \in \Universe \mid d(p, q) < r\}$.
 Given a set $S \subseteq \Universe$, we denote as $B_S(p, r) = B(p, r) \cap S$ the set of points of $S$ within distance $r$ from $p$.
@@ -59,14 +59,14 @@ Given a set $S \subseteq \Universe$, we denote as $B_S(p, r) = B(p, r) \cap S$ t
 \end{defn}
 
 In the algorithms of the Cover Tree we consider a number of points of $R$ that are in $B_R(q, r)$ for some radius $r > 0$.
-The expansion constant is a measure of how many times at most the number of points taken in consideration can increase/decrease when doubling/halving $r$.
-By parametrizing the analysis using $c = c(R)$ (or $c = c(R \cup \{q\})$ when searching the nearest neigbors of $q$) it can be proved that the time complexity of many algorithms is in the order of $c^{\bigO(1)} \log n$.
+The expansion constant bounds by how much the number of points in a ball can increase when its radius is doubled.
+By parametrizing the analysis using $c = c(R)$ (or $c = c(R \cup \{q\})$ when searching the nearest neighbors of $q$) it can be proved that the time complexity of many algorithms is in the order of $c^{\bigO(1)} \log n$.
 While not strictly dependent on the size of $R$, but rather on the distribution of its points, this parameter is highly sensitive to variations and can increase up to $c = n$ with a single outlier.
 
 
 \subsection{The doubling dimension}
 
-The algorithms presented in this report will be analyzed using the \textbf{doubling dimension} of the metric space $(\Universe, d)$ \cite{BWCA18}.\\
+The algorithms presented in this report will be analyzed using the \textbf{doubling dimension} of the metric space $(\Universe, d)$ \cite{BWCA18} \cite{PPP25}.\\
 This parameter expresses a concept that is similar (although not equal) to the expansion constant, but is more consistent as it is a property of the ambient space, and is thus independent from $R$.
 The hope is that reference sets in a high-dimensional space may live in a manifold of low doubling dimension, making the analysis more meaningful.\\
 The doubling dimension is defined as follows.
@@ -82,7 +82,7 @@ The doubling dimension is defined as follows.
 
 The doubling dimension captures the concept of "volume" growth, and has some interesting properties, some of which we report here from \cite{KL04}:
 \begin{itemize}
-    \item For $\Universe = \mathbb{R}^m$ with the euclidian metric, $\ddim = \Theta(m)$.
+    \item For $\Universe = \mathbb{R}^m$ with the Euclidean metric, $\ddim = \Theta(m)$.
     \item For $\Universe_1 \subseteq \Universe_2$ with the same metric, $\ddim_1 \leq \ddim_2$.
     \item For $\Universe = \bigcup_{i = 1}^m \Universe_i$ all with the same metric, $\ddim \leq \max_i \ddim_i + \log m$.
 \end{itemize}
@@ -96,11 +96,12 @@ This captures the idea of the sparsity of the points in a certain set, and is de
 Following this definition, we can define another of the ambient space that we will use for the analysis is the \textbf{doubling capacity}, which can be thought as a dual measure to the doubling constant $C$.
 
 \begin{defn}[Doubling capacity]
-    Let $(\Universe, d)$ be a metric space, and let $S \subseteq \Universe$ be a $r$-separated set such that $S \in B(p, 2r)$ for some $p \in \Universe$ and $r > 0$.\\
+    Let $(\Universe, d)$ be a metric space, and let $S \subseteq \Universe$ be a $r$-separated set such that $S \subseteq B(p, 2r)$ for some $p \in \Universe$ and $r > 0$.\\
     The \textbf{doubling capacity} $P$ is the maximum size of such set $S$ for any $p \in \Universe$ and $r > 0$.
 \end{defn}
 
-Fixing a specific ball in $\Universe$, the doubling constant and the doubling capacity are also known as the covering number and the packing number of that ball, and their relation is well known in the literature \cite{wu2016packing}. In particular, if the one among $C$ or $P$ is finite, the other also is, in fact the following Lemma applies.
+Fixing a specific ball in $\Universe$, the doubling constant and the doubling capacity are also known as the covering number and the packing number of that ball, and their relation is well known in the literature \cite{wu2016packing}.
+In particular, if either $C$ or $P$ is finite, the other also is, in fact the following Lemma applies.
 
 \begin{lemma}
     Let $(\Universe, d)$ be a metric space with \textit{doubling constant} $C$ and \textit{doubling capacity} $P$ are defined, then
@@ -111,7 +112,7 @@ Fixing a specific ball in $\Universe$, the doubling constant and the doubling ca
 \begin{proof}
     We prove separately the two inequalities:
     \begin{itemize}
-        \item $C \leq P$: notice that for any ball in $\Universe$ any packing also induces a valid covering, by taking the as centers of the covering the points of the packing.
+        \item $C \leq P$: notice that for any ball in $\Universe$ any maximal packing in the ball also induces a valid covering, by taking as the centers of the covering the points of the packing.
         Since $C$ is the minimum over $\Universe$, we conclude that $C \leq P$.
         \item $P \leq C^2$: by applying the definition of doubling dimension twice, any ball of radius $2r$ can be covered by at most $C^2$ (open) balls of radius $r/2$. These smaller balls can contain at most 1 point of any packing of the bigger ball, hence $P \leq C^2$.
     \end{itemize}
@@ -122,7 +123,7 @@ A Cover Tree is a data structure subdivided into levels, where each level $l \in
 The following theorem relates $r$-separated sets and the metric quantities we introduced so far.
 
 \begin{theo}\label{thm:ddbound}
-    Let $S$ be a $r$-separated subset of $(\Universe, d)$, and let $\ddim$, $C$ and $p$ be the doubling dimension, constant and capacity of the metric space.\\
+    Let $S$ be a $r$-separated subset of $(\Universe, d)$, and let $\ddim$, $C$ and $P$ be the doubling dimension, constant and capacity of the metric space.\\
     Then for any $t > r$ and $p \in \Universe$ we have
     \[
         \card{B_S(p,\, t)} \leq P 2^{\ceil{\log_2(\frac{t}{2r})} \ddim}
@@ -133,8 +134,8 @@ The following theorem relates $r$-separated sets and the metric quantities we in
     \]
 \end{theo}
 \begin{proof}
-    By repeatedly applying the definition of doubling dimension $k \geq 0$ times, we can fully cover the ball $B_S(p, t)$ with $C^k = 2^{k \ddim}$ balls of radius $\frac{t}{2^k}$.
-    After $k = \ceil{\log_2{\frac{t}{2r}}}$ iterations, each of these (open) balls has radius $\leq 2r$ and can thus contain at most $P$ points of $S$, so that $\card{B_S(p, t)} \leq P2^{k \ddim}$. The rest follows by simple algebraic manipulations.
+    By repeatedly applying the definition of doubling dimension $k \geq 0$ times, we can fully cover the ball $B(p, t)$ with $C^k = 2^{k \ddim}$ balls of radius $\frac{t}{2^k}$.
+    After $k = \ceil{\log_2{\frac{t}{2r}}}$ iterations, each of these (open) balls has radius $\leq 2r$ and can thus contain at most $P$ points of $S$, hence $\card{B_S(p, t)} \leq P2^{k \ddim}$. The rest follows by simple algebraic manipulations.
 \end{proof}
 
 This result will be used extensively in the following sections, as it can bound the number of considered nodes of the tree in terms of $\ddim$.\\
@@ -171,6 +172,6 @@ Theorem \ref{thm:ddbound} also gives us an interesting result about the aspect r
     \[
         \log_2 \Delta \geq \frac{1}{\ddim} \log_2 n -2
     \]
-    from wich the result immediately follows.
+    from which the result immediately follows.
 \end{proof}
 

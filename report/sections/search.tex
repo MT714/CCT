@@ -1,11 +1,11 @@
 \section{Search algorithms}
 
 In this section, we analyze the search algorithms for finding nearest neighbors by exploiting the metric structure of the Compressed Cover Tree.
-We treat separately the cases $k=1$ and generic $k$, since the single-nearest-neighbor search is admits some notable simplifications and its analysis provides useful intuition for the general case.
+We treat separately the cases $k=1$ and generic $k$, since the single-nearest-neighbor search admits some notable simplifications and its analysis provides useful intuition for the general case.
 
 \subsection{Nearest Neighbor Search}
 
-The idea behind the search algorithm is essentially the same as the loop of the insertions procedure: we iteratively descend the tree, keeping track of a certain subset of candidates at each visited level, and only considering the children of those candidates when analyzing the next level.
+The idea behind the search algorithm is essentially the same as the loop of the insertion procedure: we iteratively descend the tree, keeping track of a certain subset of candidates at each visited level, and only considering the children of those candidates when analyzing the next level.
 
 
 \begin{algorithm}
@@ -34,7 +34,7 @@ The idea behind the search algorithm is essentially the same as the loop of the 
 
 
 Other than the end condition of the loop, the most important difference from Algorithm \ref{alg:insert} is the inclusion radius of $Q_i$ in line \ref{alg2:QiCondition}.
-At every iteration $i$, $\lambda$ is the current best estimate of $\nn_1$ the nearest neighbor of $q$, while the added $2^{l_i +1}$ radius is necessary to ensure we are not pruning from the search nodes that have $\nn_1$ in their lower subtrees.
+At every iteration $i$, $\lambda$ is the current closest candidate to $q$, while the added $2^{l_i +1}$ radius is necessary to ensure we are not pruning from the search nodes that have the nearest neighbor $\nn_1$ in their lower subtrees.
 This change is justified by the following lemma.
 
 \begin{lemma}\label{lemma:searchAncestor1}
@@ -68,18 +68,18 @@ This change is justified by the following lemma.
 \begin{proof}
     Lemma \ref{lemma:searchAncestor1} already proves that we are not pruning away any ancestor $\gamma_i$ of $\nn_1$.
     Let $j$ be the last iteration of the loop.
-    Since $\gamma_j \in Q_j$, we visit visit $\nn_1$ and correctly return it.
+    Since $\gamma_j \in Q_j$, we visit $\nn_1$ and correctly return it.
     The edge case $l_j = -\infty$ is also handled correctly, as $Q_j$ will always contain at least $\lambda$ itself, which will later be returned as the nearest neighbor (as no more children have to be visited).
-    If the nearest neigbor is not unique, the algorithm returns any point at minimum distance from $q$, hence the algorithm is correct.
+    If the nearest neighbor is not unique, the algorithm returns any point at minimum distance from $q$, hence the algorithm is correct.
 \end{proof}
 
 While the correctness of Algorithm \ref{alg:search1} is straightforward by adequately applying the properties of the tree and the triangle inequality, the complexity analysis is definitely trickier.
-In fact, if there were no end condition for the loop (line \ref{alg:search1}) the selection radius of $Q_i$ would have no guarantee of consistently shrinking exponentially at every iteration.
+In fact, if there were no end condition for the loop (line \ref{alg2:endCondition}) the selection radius of $Q_i$ would have no guarantee of consistently shrinking exponentially at every iteration.
 Although still correct, this modified algorithm (proposed initially by Beygelzimer et al. \cite{BKL06}) would potentially iterate without meaningfully reducing the search radius.
 
-Suppose for example that the points of $R$ were scattered near the boundary of the ball $B(q, r)$ for some $r$, not necessarely all at the same distance from $q$, but in such a way that $0 < d(q,\, \nn_1) \leq r$ is much closer to $r$ than to 0.
+Suppose for example that the points of $R$ were scattered near the boundary of the ball $B(q, r)$ for some $r$, not necessarily all at the same distance from $q$, but in such a way that $0 < d(q,\, \nn_1) \leq r$ is much closer to $r$ than to 0.
 Then after the initial iterations where the search radius shrinks with $2^{l_i+1}$, the radius is dominated by $d(q,\, \lambda)$ and hardly gets smaller as the algorithm converges to the correct nearest neighbor.
-While pathological, this is a case where the metric we use to analyze the performance, the doubling dimenstion $\ddim$ of $(\Universe$,\, d), is limited by its generality of application.\\
+While pathological, this example illustrates a limitation of using the doubling dimension of the ambient space as the sole parameter for the analysis.\\
 The introduction of the condition in line \ref{alg2:endCondition} \cite{EK24} ensures that the search radius is always dominated by the exponential term, while keeping a relatively small number of nodes visited by brute-forcing the search.
 
 \begin{lemma}\label{lemma:lastSearch1}
@@ -125,7 +125,7 @@ The introduction of the condition in line \ref{alg2:endCondition} \cite{EK24} en
 
 The above result reflects the previous discussion about the behaviour of the algorithm in pathological cases: if $q$ is close to its nearest neighbor relative to $d_{\min}$, the algorithm behaves similarly to the insertion procedure; if instead the relative distance from $\nn_1$ is big, we end up visiting a number of nodes proportional to $(\frac{d^*}{d_{\min}})^\ddim$.\\
 
-We also report here the resulst of analysis of the algorithm in terms of both the doubling parameters of the metric space, and the expansion constant of the set $R \cup \{q\}$
+We also report here the results of analysis of the algorithm in terms of both the doubling parameters of the metric space, and the expansion constant of the set $R \cup \{q\}$
 
 \begin{theo}[Time complexity of Algorithm \ref{alg:search1}]
     Let $c = c(R \cup \{q\})$ be the expansion constant (Definition \ref{def:exp}) of the set $R \cup \{q\}$.\\
@@ -145,12 +145,12 @@ We also report here the resulst of analysis of the algorithm in terms of both th
 \subsection{\texorpdfstring{$k$}{k}-Nearest Neighbors Search}
 
 Algorithm \ref{alg:searchK} is the procedure that returns the $k$-nearest neighbors of $q$ in $R$.
-The basic structure of the algorithm is the same as finding the Nearest Neighbor in Algorithm \ref{alg:search1}, altough generalized.
+The basic structure of the algorithm is the same as finding the Nearest Neighbor in Algorithm \ref{alg:search1}, generalized to arbitrary $k$.
 
-At each iteration, we identify a so called \textbf{$\lambda$-point}, which allows to define a suitable search radius for the inclusion in $Q_i$ (line \ref{alg3:QiCondition}).
+At each iteration, we identify a so-called \textbf{$\lambda$-point}, which allows to define a suitable search radius for the inclusion in $Q_i$ (line \ref{alg3:QiCondition}).
 After reaching a certain end condition (line \ref{alg3:endCondition}), we collect all the nodes in the subtrees of the points selected in the last iteration, and use the brute force procedure of Algorithm \ref{alg:bfNN} to find $NN_R(q,\, k)$.
 
-The analysis will also be similar as in the $k=1$ case: during the iterations of the algorithm, we will bound the number of nodes taken in consideration, and after the last iteration every point considered will be within a ball centered at $q$ with radius proportional to $d(q,\, \nn_k)$, where $\nn_k$ is the $k$-th nearest neighbor.
+The analysis will also be similar as in the $k=1$ case: during the iterations of the algorithm, we will bound the number of nodes taken into consideration, and after the last iteration every point considered will be within a ball centered at $q$ with radius proportional to $d(q,\, \nn_k)$, where $\nn_k$ is the $k$-th nearest neighbor.
 
 \begin{algorithm}
 \caption{searchKNearestNeighbors($q$, $\T$, $k$)}\label{alg:searchK}
@@ -183,7 +183,7 @@ In any given cover set $\T_l$ of the built CCT, the $\lambda$-point is a special
 
 \begin{defn}[$\lambda$-point]
     Let $\T$ be a CCT built on the reference set $R$. Fix the query point $q \in \Universe$ and the cover set $T_l$ for some level $l$. 
-    Consider $T_l = \{p_1,\, p_2, \dots, p_{\card{T_l}}\}$ sorted by distance from $q$: $d(q,\, p_1) \leq d(q,\, p_1) \leq \dots \leq d(q,\, p_{\card{T_l}})$.
+    Consider $T_l = \{p_1,\, p_2, \dots, p_{\card{T_l}}\}$ sorted by distance from $q$: $d(q,\, p_1) \leq d(q,\, p_2) \leq \dots \leq d(q,\, p_{\card{T_l}})$.
     The \textbf{$\lambda$-point} is the point $p_j \in T_l$ with minimum index $j$ such that
     \[
         \card{\bigcup_{i \leq j} \T(p_i,\, l)} = \sum_{i=1}^j \card{\T(p_i,\, l)} \geq k
@@ -193,8 +193,8 @@ In any given cover set $\T_l$ of the built CCT, the $\lambda$-point is a special
 In the context of Algorithm \ref{alg:searchK}, the $\lambda$-point is the first point we meet, in order of distance from $q$, that ensures at least $k$ points will be considered in the next iteration of the algorithm.
 In the definition we already used the intuitive fact that the lower subtrees at level $l$ of points in $T_l$ are disjoint sets.
 In particular if we consider the whole cover set, the lower subtrees are a partition of $R$.\\
-It's interesting to notice that since we are considering the points in increasing order of distance from $q$, and every subtree always contain at least one point ($p_i$ itsef), the lambda point is among he first $k$ points of $T_l$, or $\lambda \in NN_{T_l}(q,\, k)$.
-This fact justify the steps in Algorithm \ref{alg:findLambda}.
+It's interesting to notice that since we are considering the points in increasing order of distance from $q$, and every subtree always contains at least one point ($p_i$ itself), the $\lambda$-point is among the first $k$ points of $T_l$, or $\lambda \in NN_{T_l}(q,\, k)$.
+This fact justifies the steps in Algorithm \ref{alg:findLambda}.
 
 \begin{algorithm}
 \caption{find$\lambda$Point($q$, $S$, $l$, $k$)}\label{alg:findLambda}
@@ -216,7 +216,7 @@ This fact justify the steps in Algorithm \ref{alg:findLambda}.
 \end{theo}
 \begin{proof}
     Line \ref{alg4:bf} calls Algorithm \ref{alg:bfNN} which returns in time $\bigO(\card{S} \log k)$.\\
-    We assume that $\card{\T(p,\, l)}$ can be read in time $\bigO(1)$ for every combination of $p \in R$ and $l \in \mathbb{Z}$, as it can easily cached in the structure at construction time, without changing the asimptotic time complexity of Algorithm \ref{alg:insert}.
+    We assume that $\card{\T(p,\, l)}$ can be read in time $\bigO(1)$ for every combination of $p \in R$ and $l \in \mathbb{Z}$, as it can easily be cached in the structure at construction time, without changing the asymptotic time complexity of Algorithm \ref{alg:insert}.
     This means line \ref{alg4:sum} has complexity $\bigO(k)$.
     The total time complexity is hence $\bigO(\card{S} \log k + k)$.
 \end{proof}
@@ -227,7 +227,7 @@ The $\lambda$-point is such that $d(q,\, \lambda) \leq d(q,\, \gamma_i)$, and th
 \begin{lemma}\label{lemma:lambdaDist}
     At each iteration $i$ of Algorithm \ref{alg:searchK}
     \[
-        |d(q,\, \lambda)- d(p,\, \nn_k)| < 2^{l_i +1}
+        |d(q,\, \lambda)- d(q,\, \nn_k)| < 2^{l_i +1}
     \]
 \end{lemma}
 \begin{proof}
@@ -259,7 +259,7 @@ The $\lambda$-point is such that $d(q,\, \lambda) \leq d(q,\, \gamma_i)$, and th
 \subsubsection{Analysis of the algorithm}
 Proving that the algorithm is correct is not very different from proving the correctness of Algorithm \ref{alg:search1}.
 In fact, with the same basic structure, the only meaningful thing we have to prove is that the inclusion radius in line \ref{alg3:QiCondition} doesn't exclude any ancestor of any of the $k$-nearest neighbors.
-The rest of the proof will be identical to the proof of correctness of Algorithm \ref{alg:search1}.
+The rest of the proof follows the same argument as for Algorithm \ref{alg:search1}.
 
 \begin{lemma}\label{lemma:searchAncestorK}
     At every iteration $i$ of the algorithm, the set $Q_i$ contains the ancestors of all the $k$-nearest neighbors of $q$.
@@ -267,9 +267,9 @@ The rest of the proof will be identical to the proof of correctness of Algorithm
 \begin{proof}
     We prove this claim by induction on $i$.
     
-    \textbf{Base case ($i = 0$)}: the root $r \in Q_0$ by contruction.
+    \textbf{Base case ($i = 0$)}: the root $r \in Q_0$ by construction.
 
-    \textbf{Inductive step ($i \geq 1$)}: let $\gamma_i \in T_{l_i}$ the furthest ancestor from $q$ with lowest level for some $\nn_j$, with $1 \leq j \leq k$.
+    \textbf{Inductive step ($i \geq 1$)}: let $\gamma_i \in T_{l_i}$ be the lowest level ancestor visited so far, for some $\nn_j$, with $1 \leq j \leq k$.
     By induction $\gamma_i$ will be considered in the selection of line \ref{alg3:QiCondition}, since in the previous iteration either $\gamma_i \in Q_{i-1}$, or its parent $\parent{\gamma_i} \in Q_{i-1}$.
 
     Since $\gamma_i$ is the ancestor of some $\nn_j$
@@ -296,8 +296,8 @@ The rest of the proof will be identical to the proof of correctness of Algorithm
 The Lemmas developed so far also give us a relatively straightforward analysis of the time complexity of the algorithm, which will be similar in structure as the analysis of Algorithm \ref{alg:search1}.
 In fact, as before, we first prove a supporting lemma.
 \begin{lemma}\label{lemma:lastSearchK}
-    Let $d^* = d(q,\, \nn_k)$ be the distance between q and the nearest neighbor.
-    After the last iteration $j$ of the loop of Algorithm \ref{alg:search1}, $T \subseteq B(q, 5 d^*)$
+    Let $d^* = d(q,\, \nn_k)$ be the distance between q and the $k$-th nearest neighbor.
+    After the last iteration $j$ of the loop of Algorithm \ref{alg:searchK}, $T \subseteq B(q, 5 d^*)$
 \end{lemma}
 \begin{proof}
     After iteration $j$ we have $d(q,\, \lambda) \geq 2 \cdot 2^{l_i +1}$.
@@ -337,7 +337,7 @@ In fact, as before, we first prove a supporting lemma.
 
 Similarly to the case for Algorithm \ref{alg:search1}, this result reflects the behaviour of the procedure, with some added complexity depending on the choice of $k$.
 In the case where $k \ll P^2 4^\ddim \log k$, the time complexity simplifies to $\bigO((P^2 4^\ddim \log \Delta + P(5 \frac{d^*}{d_{\min}})^\ddim) \log k)$.
-Setting for exmple $k = 1$, we can recover the complexity of Algorithm \ref{alg:search1}, with the only difference being on the doubled constant factor of the ratio $\frac{d^*}{d_{\min}}$.
+Setting, for example, $k = 1$, we can recover the complexity of Algorithm \ref{alg:search1}, with the only difference being on the doubled constant factor of the ratio $\frac{d^*}{d_{\min}}$.
 
 We also report the time complexity of the algorithm using the expansion constant.
 
@@ -348,10 +348,10 @@ We also report the time complexity of the algorithm using the expansion constant
 
 \begin{proof} (sketch)\\
     Elkin and Kurlin in \cite{EK24} Lemma 4.8 proved that the loop condition of line \ref{alg3:endCondition} makes the number of iteration $\bigO(c^2 \log n)$.
-    In every iteration, as previously analysed, $P^2 4^\ddim$ nodes are considered, and the procedure called in line \ref{alg3:lambdaCall} has complelxity $\bigO(P^2 4^\ddim \log k + k)$.
+    In every iteration, as previously analysed, $P^2 4^\ddim$ nodes are considered, and the procedure called in line \ref{alg3:lambdaCall} has complexity $\bigO(P^2 4^\ddim \log k + k)$.
     It remains to understand how many nodes are visited after the loop ends.
     Let $j$ be the last iteration of the loop.
-    By Lemma \ref{lemma:lastSearchK} $T \subseteq B(q,\, 5 d(q,\, \nn_1))$.
+    By Lemma \ref{lemma:lastSearchK} $T \subseteq B(q,\, 5 d(q,\, \nn_k))$.
     By applying the definition of $c = c(R \cup \{q\})$ three times, we obtain $\card{T} \leq c^3 \card{B_{R\cup \{q\}}(q,\, \frac{5}{8} d(q,\, \nn_k)} \leq c^3 k$.
     Running Algorithm \ref{alg:bfNN} on $T$ has complexity $\bigO(c^3 k \log k)$.
 \end{proof}
