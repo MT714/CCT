@@ -1,29 +1,29 @@
 \section{Building the structure}
 
 In this section we describe the algorithm used to build the structure of the Compressed Cover Tree.
-In particular, we introduce some utility functions used in this and the next sections, and we describe the insertion procedure, which can be also used to build the tree from scratch.
+In particular, we introduce some utility functions used in this and the next sections, and we describe the insertion procedure, which can also be used to build the tree from scratch.
 
 \subsection{Utility functions}
 We first introduce two functions: $\Next{Q}{l}$ and $\Children{Q}{l}$.
 The first one returns the next level of the tree we have to explore after level $l$, and the second will return all the nodes at a level $l$ that are children of the points in $Q$.
 In the definitions below, we always suppose that the $\max$ function returns the value $-\infty$ if the considered set is empty.
 \begin{defn}[Next]
-    Given a CCT $\T$, a node $q \in \T$ and a level $l \leq \lvl{q}$, the function
+    Given a CCT $\T$, a node $p \in \T$ and a level $l \leq \lvl{p}$, the function
     \[
-        \Next{q}{l} = \max_{\substack{u \in \children q \\ \lvl u < l}} \lvl{u}
+        \Next{p}{l} = \max_{\substack{u \in \children p \\ \lvl u < l}} \lvl{u}
     \]
-    returns the highest level among the children of $q$ whose level is lower than $l$ ($-\infty$ if $\children q = \emptyset$).\\
-    The function is extended to a set $Q$ ($-\infty$ if $Q = \emptyset$):
+    returns the highest level lower than $l$ among the children of $p$ (or $-\infty$ if $\children p = \emptyset$).\\
+    The function is extended to a set $Q$ (returning $-\infty$ if $Q = \emptyset$):
     \[
-        \Next{Q}{l} = \max_{q \in Q} \mathit{Next}(q,\, l)
+        \Next{Q}{l} = \max_{u \in Q} \mathit{Next}(u,\, l)
     \]
 \end{defn}
-It's helpful to notice that $\Next{q}{l}$ returns the highest level among all the levels of the nodes in the lower subtree $\T(q,\, l) \setminus \{q\}$.
+It is helpful to notice that $\Next{p}{l}$ returns the highest level among all the levels of the nodes in the lower subtree $\T(p,\, l) \setminus \{p\}$.
 
 \begin{defn}[Children]
-    Given a CCT $\T$, a node $q \in \T$ and a level $l \leq \lvl{q}$, the function
+    Given a CCT $\T$, a set $Q \subseteq R$ and a level $l \in \mathbb{Z}$, the function
     \[
-        \Children{Q}{l} = \bigcup_{q \in Q} \{u \in \children{q} \mid \lvl{u} = l\}
+        \Children{Q}{l} = \bigcup_{u \in Q} \{v \in \children{u} \mid \lvl{v} = l\}
     \]
     returns all the children of the points in $Q$ that are at level $l$.
 \end{defn}
@@ -54,56 +54,57 @@ After building the set of candidates $Q_i$, we check if one of its points is a v
     \While {$\Next{Q_i}{l_i} > -\infty$}
         \State $i \leftarrow i+1$
         \State $l_i \leftarrow \Next{Q_{i-1}}{l_{i-1}}$
-        \State $C_i \leftarrow \Children{Q_{i-1}}{l_i}$
-        \State $Q_i \leftarrow \{q \in Q_{i-1} \cup C_i \mid d(p,\, q) < 2^{l_i +1}\}$ \label{alg1:QiCondition}
-        \If {$Q_i \neq \emptyset \land \min_{q \in Q_i} d(p,\, q) < 2^{l_i}$}
-            \State $\parent{p} \leftarrow \arg\min_{q \in Q_i} d(p, q)$
+        \State $C_i \leftarrow Q_{i-1} \cup \Children{Q_{i-1}}{l_i}$
+        \Comment {$C_i$ is the set of candidates of iteration $i$.}
+        \If {$\min_{u \in C_i} d(p,\, u) < 2^{l_i}$}
+            \State $\parent{p} \leftarrow \arg\min_{u \in C_i} d(p,\,u)$
         \EndIf
+
+        \State $Q_i \leftarrow \{u \in C_i \mid d(p,\, u) < 2^{l_i +1}\}$ \label{alg1:QiCondition}
     \EndWhile
     
     \State $\lvl{p} \leftarrow \lvlfunc{p}{\parent{p}}$ \label{alg1:lvlfunc}
 \end{algorithmic}
 \end{algorithm}
 
-
 To prove the correctness of the algorithm, we introduce the following lemma.
 
 \begin{lemma} \label{lemma:QiAll}
-    At every iteration $i$, the set $Q_i$ contains every point $q \in \T_{l_i}$ with $d(p,\, q) < 2^{l_i +1}$.
+    At every iteration $i$, the set $Q_i$ contains every point $u \in \T_{l_i}$ with $d(p,\, u) < 2^{l_i +1}$.
 \end{lemma}
 \begin{proof}
     We prove the claim by induction on $i$.
 
     Base case ($i=0$): by construction $Q_0=\{r\}$ and the root $r$ is the unique point in $\T_{+\infty}$, so the statement holds.
 
-    Inductive step ($i \geq 1$): suppose the claim holds for all iterations $j<i$. Let $q\in\T_{l_i}$ satisfy $d(p,q)<2^{l_i+1}$.
+    Inductive step ($i \geq 1$): suppose the claim holds for all iterations $j<i$. Let $u \in \T_{l_i}$ satisfy $d(p,\, u)<2^{l_i+1}$.
     Since at iteration $i$ we never included points at level strictly lower than $l_i$, we have two cases to consider:
 
     \begin{itemize}
-        \item If $\lvl{q}>l_i$, then consider the previous iteration with corresponding level $l_{i-1}$.\\
+        \item If $\lvl{u}>l_i$, then consider the previous iteration with corresponding level $l_{i-1}$.\\
         Since $l_{i-1} > l_i$ we have that
         \[
-            d(p, q) < 2^{l_i +1} < 2^{l_{i-1} +1}
+            d(p,\, u) < 2^{l_i +1} < 2^{l_{i-1} +1}
         \]
-        Hence, by induction, $q \in Q_{i-1}$ and by line \ref{alg1:QiCondition} of the algorithm $q \in Q_i$.
+        Hence, by induction, $u \in Q_{i-1}$ and by line \ref{alg1:QiCondition} of the algorithm $u \in Q_i$.
 
-        \item If $\lvl{q}=l_i$, then by the triangle inequality on $\parent{q}$ and the \textit{covering} property of the CCT
+        \item If $\lvl{u}=l_i$, then by the triangle inequality on $\parent{u}$ and the \textit{covering} property of the CCT
         \[
-            d(p,\parent{q})
-                \leq d(p,q)+d(q,\parent{q})
+            d(p,\, \parent{u})
+                \leq d(p,\, u)+d(u,\, \parent{u})
                 < 2^{l_i+1}+2^{l_i+1}
                 = 2^{l_i+2}
                 \leq 2^{l_{i-1}+1}
         \]
-        Hence $\parent{q}$ is at distance less than $2^{l_{i-1}+1}$ from $p$ and so, by the inductive hypothesis, $\parent{q} \in Q_{i-1}$.
-        Therefore by construction $q \in C_i$ which again results in $q \in Q_i$.
+        Hence $\parent{u}$ is at distance less than $2^{l_{i-1}+1}$ from $p$ and so, by the inductive hypothesis, $\parent{u} \in Q_{i-1}$.
+        Therefore by construction $u \in C_i$ which again results in $u \in Q_i$.
     \end{itemize}
 
-    In both cases we reach a contradiction, so $q\in Q_i$ and the induction is complete.
+    In both cases we conclude $u \in Q_i$ so the induction is complete.
 \end{proof}
 
 A corollary of the previous lemma is that during the execution of Algorithm \ref{alg:insert} we will visit every relevant level $l_i$ at which new points may be selected as the parent of $p$.
-This is because if a relevant point $u$ were omitted, then its entire chain of ancestors up to the root would also be omitted, which is not possible since the root $r$ included in the very first candidate set $Q_0$.
+This is because if a relevant point $u$ were omitted, then its entire chain of ancestors up to the root would also be omitted, which is not possible since the root $r$ is included in the very first candidate set $Q_0$.
 
 
 \begin{theo}[Correctness of Algorithm \ref{alg:insert}]
@@ -132,7 +133,18 @@ This is because if a relevant point $u$ were omitted, then its entire chain of a
     By definition of doubling capacity, we have $\card{Q_i} \leq P$.
 
     When transitioning from iteration $i-1$ to $i$, each point $q \in Q_{i-1}$ may contribute its children at level $l_i$.
-    Since these children lie within distance $2^{l_i+1}$ of $q$, we also have $\card{\Children{q}{l_i}} \leq P$.
-    Therefore, the total number of candidate nodes considered at each iteration $i$ is at most $\card{Q_{i-1} \cup C_i} \leq P^2$.\\
+    Since these children lie within distance $2^{l_i+1}$ of $q$, we also have $\card{\Children{u}{l_i}} \leq P$.
+    Therefore, the total number of candidate nodes considered at each iteration $i$ is at most $\card{C_i} \leq P^2$.\\
     Since every iteration $i$ visits a different level in the level set of the tree, by Theorem \ref{thm:heightbound} we perform at most $\card{\LT} = \bigO(\log \Delta)$ iterations, each processing at most $P^2$ nodes, so the total time complexity is $\bigO(P^2 \log \Delta)$.
+\end{proof}
+
+For completeness we report here the time complexity of Algorithm \ref{alg:insert} in terms of the expansion constant of Definition \ref{def:exp}.
+
+\begin{theo}[Time complexity in terms of the expansion constant]
+    Let $c = c(R \cup \{p\})$ be the expansion constant (Definition \ref{def:exp}) of the set $R \cup \{p\}$.\\
+    Algorithm \ref{alg:insert} has time complexity $\bigO(P^2 c^2 \log n)$.
+\end{theo}
+\begin{proof}(sketch)\\
+    Elkin and Kurlin in \cite{EK24} Lemma 3.9 proved that the number of iterations of the algorithm is $\bigO(c^2 \log n)$.
+    The number of points visited at every iteration remains bounded by $P^2$, hence the total complexity is $\bigO(P^2 c^2 \log n)$.
 \end{proof}

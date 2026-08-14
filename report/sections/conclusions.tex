@@ -1,1 +1,33 @@
 \section{Conclusions}
+In this report, we presented a comprehensive structural formulation and metric complexity analysis of the Compressed Cover Tree (CCT) data structure for exact nearest neighbor search.
+By defining CCT over open balls and enforcing explicit invariants (\textit{Consistency}, \textit{Covering}, and \textit{Separation}) we established that node levels are uniquely determined by a deterministic level selection function $\lvl{p} = \lvlfunc{p}{\parent{p}}$. This allows the tree to remain compact with $O(n)$ space complexity without explicitly storing self-children nodes.
+
+
+Our theoretical analysis parameterized algorithmic performance using intrinsic properties of the metric space, specifically the doubling dimension $\delta$ and doubling capacity $P$, together with the aspect ratio $\Delta$ of the reference ser $R$.\\
+Table \ref{tab:results} reports the time complexities of the main Algorithms (\ref{alg:insert}, \ref{alg:search1} and \ref{alg:searchK}), both in terms of only the proposed parameters (namely the doubling dimension, the doubling capacity and the aspect ratio), and in terms of the expansion constant $c$.
+
+\begin{table}[ht]
+    \centering
+    \caption{Time complexities of the presented algorithms. In the case of the $k$-NN search, the results suppose the simplified case where $k << P^2 4^\ddim \log k$. Note that the reported expansion constant $c$ is for the insertion algorithm $c = c(R \cup \{p\})$, whereas for the search algorithms $c = c(R \cup \{q\})$.}
+    \label{tab:results}
+
+    \begin{tabular}{| l | c | c |}
+        \hline
+        Algorithm & Time complexity & w/ expansion constant c\\
+        \hline
+        Insert $p$ & $\bigO(P^2 \log \Delta)$ & $\bigO(P^2 c^2 \log n)$\\
+        search NN & $\bigO (P^2 4^\ddim \log \Delta + P(\frac{5}{2} \frac{d_1^*}{d_{\min}})^\ddim)$ & $\bigO(P^2 4^\ddim c^2 \log n)$\\
+        search $k$-NN & $\bigO((P 4^\ddim \log \Delta + (5 \frac{d_k^*}{d_{\min}})^\ddim)P \log k)$ & $\bigO((P^2 4^\ddim \log n + c k)c^2  \log k)$\\
+        \hline
+    \end{tabular}
+\end{table}
+
+A key insight from our analysis is that introducing explicit geometric termination conditions in the search procedures guarantees exponential reduction of candidate sets, averting pathological convergence delays near boundaries. The resulting time bounds reflect a clear separation between an initial exponential descent bounded by $O(\log \Delta)$ and a localized final brute-force search bounded by the local density ratio $\left(d_k^*/d_{\min}\right)^\delta$.
+
+\subsection*{Future Work}
+Several avenues remain open for future investigation:
+\begin{itemize}
+    \item \textbf{Empirical Evaluation}: Evaluating the practical performance and constant-factor overheads of this CCT implementation against standard Cover Trees \cite{BKL06}, and the Compressed Cover Trees from \cite{EK24}.
+    \item \textbf{Dynamic Maintenance}: Developing and analyzing algorithms for point deletions and dynamic tree rebalancing while maintaining invariant guarantees.
+    \item \textbf{Approximate Search Extensions}: Extending the doubling metrics analysis to $(1+\epsilon)$-approximate $k$-nearest neighbor search to investigate whether the term depending on $d_{\min}$ can be relaxed in favor of standard trade-offs in $\epsilon$.
+\end{itemize}
