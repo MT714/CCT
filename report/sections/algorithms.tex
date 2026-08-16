@@ -37,7 +37,7 @@ Building a CCT from scratch can be done by inserting the points of $R$ one by on
 The procedure iteratively descends the tree starting from the root.
 At each iteration $i$, we consider a level $l_i$ and build a set $Q_i$ of candidate ancestors of $p$ at level $l_i$.
 The candidates are selected by considering the children of the candidates from the previous iteration and checking if they satisfy the properties of the structure with respect to $p$ (in particular, the \textit{containment} property of Theorem \ref{thm:discdist}).
-After building the set of candidates $Q_i$, we check if one of its points is a valid parent for $p$, and if so we assign it as such, eventually refining our selection at a later iteration.
+After building the set of candidates $C_i$, we check if one of its points is a valid parent for $p$, and if so we assign it as such, eventually refining our selection at a later iteration.
 
 
 \begin{algorithm}
@@ -112,7 +112,7 @@ This is because if a relevant point $u$ were omitted, then its entire chain of a
 \end{theo}
 \begin{proof}
     Assume $\T \neq \emptyset$.
-    Let the first phase produce candidate sets $Q_0,\dots,Q_t$ with associated levels $l_0>l_1>\dots>l_t$, where $Q_t$ is the last computed set.
+    Let the descent produce the sets $Q_0,\dots,Q_t$ with associated levels $l_0>l_1>\dots>l_t$, where $Q_t$ is the last computed set.
     Notice how the parent $\parent{p}$ is selected at the lowest visited level $l_j$ for which the condition $d(p,\, \parent{p}) < 2^{l_j}$ holds.
 
     Since in line \ref{alg1:lvlfunc} we assign a level to $p$ using the level selection function of Theorem \ref{thm:lvlfunc}, both the \textit{covering} and \textit{consistency} properties are satisfied.
@@ -129,12 +129,12 @@ This is because if a relevant point $u$ were omitted, then its entire chain of a
 \begin{proof}
     We bound the number of nodes visited at every iteration, and the number of iterations.
 
-    At each iteration $i$, the algorithm operates on candidate sets $Q_i$, which are $2^{l_i}$-separated sets contained in a ball of radius $2^{l_i+1}$.
+    At each iteration $i$, the algorithm operates on candidate sets $Q_i$, which are $2^{l_i}$-separated sets contained in a ball of radius $2^{l_i+1} = 2 \cdot 2^{l_i}$.
     By definition of doubling capacity, we have $\card{Q_i} \leq P$.
 
     When transitioning from iteration $i-1$ to $i$, each point $q \in Q_{i-1}$ may contribute its children at level $l_i$.
-    Since these children lie within distance $2^{l_i+1}$ of $q$, we also have $\card{\Children{u}{l_i}} \leq P$.
-    Therefore, the total number of candidate nodes considered at each iteration $i$ is at most $\card{C_i} \leq P^2$.\\
+    Since these children lie within distance $2^{l_i+1}$ of $q$ and are $2^{l_i}$-separated, we also have $\card{\Children{u}{l_i}} \leq P$.
+    Therefore, the total number of candidates considered at each iteration $i$ is at most $\card{C_i} \leq P^2$.\\
     Since every iteration $i$ visits a different level in the level set of the tree, by Theorem \ref{thm:heightbound} we perform at most $\card{\LT} = \bigO(\log \Delta)$ iterations, each processing at most $P^2$ nodes, so the total time complexity is $\bigO(P^2 \log \Delta)$.
 \end{proof}
 

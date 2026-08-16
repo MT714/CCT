@@ -1,5 +1,5 @@
 \section{Conclusions}
-In this report, we presented a comprehensive structural formulation and metric complexity analysis of the Compressed Cover Tree (CCT) data structure for exact nearest neighbor search.
+In this report, we presented a comprehensive structural formulation and metric complexity analysis of the Compressed Cover Tree data structure for exact nearest neighbor search.
 By defining CCT over open balls and enforcing explicit invariants (\textit{Consistency}, \textit{Covering}, and \textit{Separation}) we established that node levels are uniquely determined by a deterministic level selection function $\lvl{p} = \lvlfunc{p}{\parent{p}}$. This allows the tree to remain compact with $O(n)$ space complexity without explicitly storing self-children nodes.
 
 
@@ -8,7 +8,7 @@ Table \ref{tab:results} reports the time complexities of the main Algorithms (\r
 
 \begin{table}[ht]
     \centering
-    \caption{Time complexities of the presented algorithms. In the case of the $k$-NN search, the results suppose the simplified case where $k << P^2 4^\ddim \log k$. Note that the reported expansion constant $c$ is for the insertion algorithm $c = c(R \cup \{p\})$, whereas for the search algorithms $c = c(R \cup \{q\})$.}
+    \caption{Time complexities of the presented algorithms. In the case of the $k$-NN search, the results suppose the simplified scenario where $k \ll P^2 4^\ddim \log k$. Note that the reported expansion constant $c$ is for the insertion algorithm $c = c(R \cup \{p\})$, and $c = c(R \cup \{q\})$ for the search algorithms .}
     \label{tab:results}
 
     \begin{tabular}{| l | c | c |}
@@ -17,7 +17,7 @@ Table \ref{tab:results} reports the time complexities of the main Algorithms (\r
         \hline
         Insert $p$ & $\bigO(P^2 \log \Delta)$ & $\bigO(P^2 c^2 \log n)$\\
         search NN & $\bigO (P^2 4^\ddim \log \Delta + P(\frac{5}{2} \frac{d_1^*}{d_{\min}})^\ddim)$ & $\bigO(P^2 4^\ddim c^2 \log n)$\\
-        search $k$-NN & $\bigO((P 4^\ddim \log \Delta + (5 \frac{d_k^*}{d_{\min}})^\ddim)P \log k)$ & $\bigO((P^2 4^\ddim \log n + c k)c^2  \log k)$\\
+        search $k$-NN & $\bigO((P^2 4^\ddim \log \Delta + P (5 \frac{d_k^*}{d_{\min}})^\ddim) \log k)$ & $\bigO((P^2 4^\ddim \log n + c k)c^2  \log k)$\\
         \hline
     \end{tabular}
 \end{table}
