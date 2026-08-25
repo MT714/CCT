@@ -18,7 +18,7 @@ While simple, this algorithm has unacceptable performance for large reference se
 \begin{algorithm}
 \caption{bruteForceKNearestNeighbors($q$, $S$, $k$)}\label{alg:bfNN}
 \begin{algorithmic}[1]
-    \Require finite $S \in (\Universe,\, d)$
+    \Require finite $S \subseteq (\Universe,\, d)$
     \Ensure Returned points are in $NN_S(q,\, k)$
     \State $H \leftarrow$ empty max-heap
     \ForAll {$p \in S$}
@@ -71,7 +71,7 @@ This parameter expresses a concept that is similar (although not equal) to the e
 The hope is that reference sets in a high-dimensional space may live in a manifold of low doubling dimension, making the analysis more meaningful.\\
 The doubling dimension is defined as follows.
 \begin{defn}[Doubling constant and doubling dimension]
-    The \textbf{doubling constant} $C$ of a metric space $(\Universe, d)$ is the maximum, over all choiches of $p \in \Universe$ and $r > 0$, of the minimum number of balls of radius $r$ required to cover the ball $B(p\, 2r)$.\\
+    The \textbf{doubling constant} $C$ of a metric space $(\Universe, d)$ is the maximum, over all choiches of $p \in \Universe$ and $r > 0$, of the minimum number of balls of radius $r$ required to cover the ball $B(p,\, 2r)$.\\
     The \textbf{doubling dimension} $\ddim$ of $(\Universe, d)$ is defined as $\ddim = \log_2 C$.
 \end{defn}
 
@@ -95,7 +95,7 @@ This captures the idea of the sparsity of the points in a certain set, and is de
 Following this definition, we introduce another property of the ambient space that we will use in the analysis: the \textbf{doubling capacity}, which can be thought of as a dual measure to the doubling constant $C$.
 
 \begin{defn}[Doubling capacity]
-    The \textbf{doubling capacity} $P$ of a metric space $(\Universe, d)$ is the maximum, over all choiches of $p \in \Universe$ and $r > 0$, of the maximum size of an $r$-separated set contained in the ball $B(p\, 2r)$.
+    The \textbf{doubling capacity} $P$ of a metric space $(\Universe, d)$ is the maximum, over all choiches of $p \in \Universe$ and $r > 0$, of the maximum size of an $r$-separated set contained in the ball $B(p,\, 2r)$.
 \end{defn}
 
 Fixing a specific ball in $\Universe$, the doubling constant and the doubling capacity are also known as the covering number and the packing number of that ball, and their relation is well known in the literature \cite{wu2016packing}.
