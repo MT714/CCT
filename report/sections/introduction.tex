@@ -64,6 +64,17 @@ By parametrizing the analysis using $c = c(R)$ (or $c = c(R \cup \{q\})$ when se
 While not strictly dependent on the size of $R$, but rather on the distribution of its points, this parameter is highly sensitive to variations and can increase up to $c = n$ with a single outlier.
 
 
+\subsection{Our contribtion}
+
+In this report, we present an overview of the Compressed Cover Tree data structure; in particular:
+\begin{itemize}
+    \item We introduce in Definition \ref{def:dcap} the \textit{doubling capacity $P$} of the metric space $(\Universe,\, d)$, a new parameter closely related to the \textit{doubling constant $C$}.
+    \item We define the main properties of the structure in Definition  \ref{def:CCT}, introducing the \textit{consistency} property in the base definition.
+    \item We provide a new formulation for the insertion algorithm (Algorithm \ref{alg:insert}) which performs a single descent of the tree without requiring any subsequent ascent, and introduce Algorithm \ref{alg:search1} as a simplified version of the general search algorithm when $k = 1$.
+    \item We derive bounds on the asysmptotic complexities of the reported algorithm in terms of the doubling parameters of the ambient metric space and some geometric properties of the \textit{reference set $R$}.
+\end{itemize}
+
+
 \subsection{Doubling dimension and doubling capacity}
 
 The algorithms presented in this report will be analyzed using the \textbf{doubling dimension} of the metric space $(\Universe, d)$ \cite{BWCA18} \cite{PPP25}.\\
@@ -94,7 +105,7 @@ This captures the idea of the sparsity of the points in a certain set, and is de
 \end{defn}
 Following this definition, we introduce another property of the ambient space that we will use in the analysis: the \textbf{doubling capacity}, which can be thought of as a dual measure to the doubling constant $C$.
 
-\begin{defn}[Doubling capacity]
+\begin{defn}[Doubling capacity]\label{def:dcap}
     The \textbf{doubling capacity} $P$ of a metric space $(\Universe, d)$ is the maximum, over all choiches of $p \in \Universe$ and $r > 0$, of the maximum size of an $r$-separated set contained in the ball $B(p,\, 2r)$.
 \end{defn}
 

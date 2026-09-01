@@ -48,7 +48,7 @@ This is necessary since we are no longer storing all the self children of a poin
 The tree will have root $r \in R$; for convenience we denote the set of points excluding the root as $R^* = R \setminus \{r\}$, and we will say that the root has level $\lvl r = +\infty$.
 
 
-\begin{defn}[Compressed Cover Tree]
+\begin{defn}[Compressed Cover Tree]\label{def:CCT}
     A \textbf{Compressed Cover Tree} $\T$ built on a reference set $R \subseteq (\Universe, d)$ associates to each node $u \in R^*$ a \textbf{level} $\lvl{u} \in \mathbb{Z}$ and a \textbf{parent} $\parent{u} \in R$ with the following properties:
     \begin{itemize}
         \item \textbf{Consistency}: for every point $u \in R^*$ we have that $\lvl u < \lvl{\parent u}$.

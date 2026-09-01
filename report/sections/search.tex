@@ -93,7 +93,7 @@ In order to bound the number of nodes visited in the last brute-force phase, we 
     Obviously $d(q,\, \nn_1) \leq d(q,\, \lambda)$, and by containment (Theorem \ref{thm:discdist}) $d(\nn_1, \gamma_i) < 2^{l_i +1}$.
     Then
     \[
-        d(q,\, \lambda) \leq d(q,\, \gamma_i) \leq d(q,\, \nn_1) + d(\nn_1,\, \gamma_i) < d(q,\, \lambda) + 2^{l_i +1} = d_1^* + 2^{l_i +1}
+        d(q,\, \lambda) \leq d(q,\, \gamma_i) \leq d(q,\, \nn_1) + d(\nn_1,\, \gamma_i) < d(q,\, \nn_1) + 2^{l_i +1} = d_1^* + 2^{l_i +1}
     \]
     In particular, at iteration $j$ we have both $d(q,\, \lambda) < d_1^* + 2^{l_i +1}$ and $d_1^* > d(q,\, \lambda) - 2^{l_j +1}$.
     But then
