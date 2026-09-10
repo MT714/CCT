@@ -1,4 +1,4 @@
-\section{Search algorithms}
+\section{Search algorithms}\label{sec:search}
 
 In this section, we analyze the search algorithms for finding nearest neighbors by exploiting the metric structure of the Compressed Cover Tree.
 We treat separately the cases $k=1$ and generic $k$, since the single-nearest-neighbor search admits some notable simplifications and its analysis provides useful intuition for the general case.
@@ -17,48 +17,49 @@ The idea behind the search algorithm is essentially the same as the loop of the 
     \State $i \leftarrow 0$
     \State $Q_0 \leftarrow \{r\}$
     \Comment{$r$ is the root of $\T$.}
-    \State $l_0 \leftarrow +\infty$
+    \State $\ell_0 \leftarrow +\infty$
     \Repeat
         \State $i \leftarrow i+1$
-        \State $l_i \leftarrow \Next{Q_{i-1}}{l_{i-1}}$
-        \State $C_i \leftarrow Q_{i-1} \cup \Children{Q_{i-1}}{l_i}$
+        \State $\ell_i \leftarrow \Next{Q_{i-1}}{\ell_{i-1}}$
+        \State $C_i \leftarrow Q_{i-1} \cup \Children{Q_{i-1}}{\ell_i}$
         \Comment {$C_i$ is the set of candidates of iteration $i$.}
         \State $\lambda \leftarrow \arg \min_{u \in C_i} d(q,\, u)$
-        \State $Q_i \leftarrow \{u \in C_i \mid d(q,\, u) \leq d(q,\, \lambda) + 2^{l_i +1}\}$ 
+        \State $Q_i \leftarrow \{u \in C_i \mid d(q,\, u) \leq d(q,\, \lambda) + 2^{\ell_i +1}\}$ 
             \label{alg2:QiCondition}
-    \Until {$d(q,\, \lambda) \geq 3 \cdot 2^{l_i +1}$}
+    \Until {$d(q,\, \lambda) \geq 3 \cdot 2^{\ell_i +1}$}
         \label{alg2:endCondition}
-    \State $T \leftarrow \bigcup_{u \in Q_i} \T(u,\, l_i)$
+    \State $T \leftarrow \bigcup_{u \in Q_i} \T(u,\,\ell_i)$
     \State \Return $\arg \min_{u \in T} d(q,\, u)$
+        \label{alg2:return}
 \end{algorithmic}
 \end{algorithm}
 
 
 Other than the end condition of the loop, the most important difference from Algorithm \ref{alg:insert} is the inclusion radius of $Q_i$ in line \ref{alg2:QiCondition}.
-At every iteration $i$, $\lambda$ is the current closest candidate to $q$, while the added $2^{l_i +1}$ radius is necessary to ensure we are not pruning from the search nodes that have the nearest neighbor $\nn_1$ in their lower subtrees.
+At every iteration $i$, $\lambda$ is the current closest candidate to $q$, while the added $2^{\ell_i +1}$ radius is necessary to ensure we are not pruning from the search nodes that have the nearest neighbor $\nn_1$ in their lower subtrees.
 This change is justified by the following lemma.
 
 \begin{lemma}\label{lemma:searchAncestor1}
-    Let $\nn_1$ be the nearest neighbor of $q$ in $R$ and let $\gamma_i$ be the unique ancestor of $\nn_1$ in $\T_{l_i}$ with lowest level.
+    Let $\nn_1$ be the nearest neighbor of $q$ in $R$ and let $\gamma_i$ be its unique ancestor in $\T_{\ell_i}$ with lowest level.
     Then $\gamma_i \in Q_i$ at every iteration $i$.
 \end{lemma}
 \begin{proof}
     Note that $\gamma_i$ always exists and is unique; in fact, considering the descending path $r = u_0, u_1, \dots, u_k = \nn_1$ of ancestors of $\nn_1$, and since by \textit{consistency} the levels $\lvl{u_j} > \lvl{u_{j+1}}$ are all distinct, we can identify a unique
     \[
-        \gamma_i = \arg \min_{\lvl{u_j} \geq l_i} \lvl{u_j}
+        \gamma_i = \arg \min_{\lvl{u_j} \geq\ell_i} \lvl{u_j}
     \]
     We prove the claim by induction on $i$.
 
     \textbf{Base case ($i=0$)}: by construction $\gamma_0 = r \in Q_0$ is satisfied.
 
-    \textbf{Inductive step ($i \geq 1$)}: since $\gamma_{i-1} \in Q_{i-1}$, at iteration $i$, the points in $\Children{\gamma_{i-1}}{l_i}$ are visited by the algorithm.
+    \textbf{Inductive step ($i \geq 1$)}: since $\gamma_{i-1} \in Q_{i-1}$, at iteration $i$, the algorithm considers all points in $\Children{\gamma_{i-1}}{\ell_i}$.
     If one of the children $p$ of $\gamma_{i-1}$ is the new lowest ancestor of $\nn_1$, then we can identify $\gamma_i = p$.
     Otherwise, no new ancestors are discovered, and $\gamma_i = \gamma_{i-1}$.
-    In any case, $\gamma_i$ is considered in the selection of $Q_i$ in line \ref{alg2:QiCondition}.\\
-    Obviously $d(q,\, \nn_1) \leq d(q,\, \lambda)$, and by containment (Theorem \ref{thm:discdist}) $d(\nn_1, \gamma_i) < 2^{l_i +1}$.\\
+    In any case, $\gamma_i$ is considered in the selection of $Q_i$ in line \ref{alg2:QiCondition}.
+    Obviously $d(q,\, \nn_1) \leq d(q,\, \lambda)$, and since $\gamma_i$ is an ancestor of $\nn_1$ at level $\ell_i$, we have that $\nn_1 \in \T(\gamma_i,\, \ell_i)$ and hence by containment (Theorem \ref{thm:discdist}) it holds that $d(\nn_1, \gamma_i) < 2^{\ell_i +1}$.
     Putting everything together with the triangle inequality
     \[
-        d(q,\, \gamma_i) \leq d(q,\, \nn_1) + d(\nn_1,\, \gamma_i) < d(q,\, \lambda) + 2^{l_i +1}
+        d(q,\, \gamma_i) \leq d(q,\, \nn_1) + d(\nn_1,\, \gamma_i) < d(q,\, \lambda) + 2^{\ell_i +1}
     \]
     Hence $\gamma_i \in Q_i$.
 \end{proof}
@@ -69,8 +70,8 @@ This change is justified by the following lemma.
 \begin{proof}
     Lemma \ref{lemma:searchAncestor1} already proves that we are not pruning away any ancestor $\gamma_i$ of $\nn_1$.
     Let $j$ be the last iteration of the loop.
-    Since $\gamma_j \in Q_j$, we visit $\nn_1$ and correctly return it.
-    The edge case $l_j = -\infty$ is also handled correctly, as $Q_j$ will always contain at least $\lambda$ itself.
+    Since $\gamma_j \in Q_j$, we will collect $\nn_1$ in $T$ and correctly return it in line \ref{alg2:return}.
+    The edge case $\ell_j = -\infty$ is also handled correctly, as $Q_j$ will always contain at least $\lambda$ itself.
     If the nearest neighbor is not unique, the algorithm returns any point at minimum distance from $q$, hence the algorithm is correct.
 \end{proof}
 
@@ -79,51 +80,53 @@ In fact, if there were no end condition for the loop (line \ref{alg2:endConditio
 Although still correct, this "weaker" version of the algorithm (proposed initially by Beygelzimer et al. \cite{BKL06}) would potentially iterate without meaningfully reducing the search radius.
 
 Suppose for example that the points of $R$ were scattered near the boundary of the ball $B(q,\, r)$ for some $r$, not necessarily all at the same distance from $q$, but in such a way that $0 < d(q,\, \nn_1) \leq r$ is much closer to $r$ than to 0.
-Then after the initial iterations where the search radius shrinks with $2^{l_i+1}$, the radius is dominated by $d(q,\, \lambda)$ and hardly gets smaller as the algorithm converges to the correct nearest neighbor.
-While pathological, this example illustrates a limitation of the worst-case analysis of the algorithm.\\
-The introduction of the condition in line \ref{alg2:endCondition} \cite{EK24} ensures that the search radius is always dominated by the exponential term, while keeping a relatively small number of nodes visited by brute-forcing the search.
-In order to bound the number of nodes visited in the last brute-force phase, we will show that all points in $T$ are within a distance that is a constant multiple of $d(q\, \nn_1)$.
+Then after the initial iterations where the search radius shrinks with $2^{\ell_i+1}$, the radius is dominated by $d(q,\, \lambda)$ and hardly gets smaller as the algorithm converges to the correct nearest neighbor.
+While pathological, this example illustrates a limitation of the worst-case analysis of the algorithm.
+The introduction of the condition in line \ref{alg2:endCondition} \cite{EK23} ensures that the search radius is always dominated by the exponential term, while keeping a relatively small number of nodes visited by brute-forcing the search.
+Let $d_k^* = d(q,\, \nn_k)$ denote the distance between q and its $k$-th nearest neighbor (for example here $d_1^* = d(q,\, \nn_1)$).
+In order to bound the number of nodes visited in the last brute-force phase, we will show that all points in $T$ are within a distance that is a constant multiple of $d_1^*$. A similar strategy will also be used later on in the analysis of the generic $k \geq 1$ case.
 
 \begin{lemma}\label{lemma:lastSearch1}
-    Let $d_1^* = d(q,\, \nn_1)$ be the distance between q and its nearest neighbor.
     After the last iteration $j$ of the loop of Algorithm \ref{alg:search1}, $T \subseteq B(q, \frac{5}{2} d_1^*)$
 \end{lemma}
 \begin{proof}
     At any iteration $i$, consider $\gamma_i$ the lowest ancestor of $\nn_1$ found so far.
-    Obviously $d(q,\, \nn_1) \leq d(q,\, \lambda)$, and by containment (Theorem \ref{thm:discdist}) $d(\nn_1, \gamma_i) < 2^{l_i +1}$.
+    Obviously $d(q,\, \nn_1) \leq d(q,\, \lambda)$, and by containment (Theorem \ref{thm:discdist}) $d(\nn_1, \gamma_i) < 2^{\ell_i +1}$.
     Then
     \[
-        d(q,\, \lambda) \leq d(q,\, \gamma_i) \leq d(q,\, \nn_1) + d(\nn_1,\, \gamma_i) < d(q,\, \nn_1) + 2^{l_i +1} = d_1^* + 2^{l_i +1}
+        d(q,\, \lambda) \leq d(q,\, \gamma_i) \leq d(q,\, \nn_1) + d(\nn_1,\, \gamma_i) < d(q,\, \nn_1) + 2^{\ell_i +1} = d_1^* + 2^{\ell_i +1}
     \]
-    In particular, at iteration $j$ we have both $d(q,\, \lambda) < d_1^* + 2^{l_i +1}$ and $d_1^* > d(q,\, \lambda) - 2^{l_j +1}$.
-    But then
+    The above chain of inequalities results in
     \[
-        d_1^* > d(q,\, \lambda) - 2^{l_j +1} \geq 3 \cdot 2^{l_j +1} - 2^{l_j +1} = 2 \cdot 2^{l_j +1}
+        d(q,\, \lambda) < d_1^* + 2^{\ell_i +1}
     \]
-    Which can be rearranged as $2^{l_j +1} < \frac{d_1^*}{2}$.\\
+    Rearranging it as $d_1^* > d(q,\, \lambda) - 2^{\ell_i +1}$ and considering the last iteration $j$ we obtain
+    \[
+        d_1^* > d(q,\, \lambda) - 2^{\ell_j +1} \geq 3 \cdot 2^{\ell_j +1} - 2^{\ell_j +1} = 2 \cdot 2^{\ell_j +1}
+    \]
+    Which can be rearranged as $2^{\ell_j +1} < \frac{d_1^*}{2}$.
+
     Consider now an arbitrary point $u \in T$ and its ancestor $v \in Q_j$.
-    By the selection of line \ref{alg2:QiCondition} $d(q,\, v) \leq d(q,\, \lambda) + 2^{l_j +1}$, and by the \textit{containment} property (Theorem \ref{thm:discdist}) $d(v,\, u) < 2^{l_j +1}$.
+    By the selection of line \ref{alg2:QiCondition} $d(q,\, v) \leq d(q,\, \lambda) + 2^{\ell_j +1}$, and by the \textit{containment} property (Theorem \ref{thm:discdist}) $d(v,\, u) < 2^{\ell_j +1}$.
     \begin{align*}
         d(q,\, u) & \leq d(q,\, v) + d(v,\, u)\\
-            & < d(q,\, \lambda) + 2^{l_j +1} + 2^{l_j +1} = d(q,\, \lambda) + 2 \cdot 2^{l_j +1}\\
-            & < d(q,\, \nn_1) + 2^{l_j +1} + 2 \cdot 2^{l_j +1} = d_1^* + 3 \cdot 2^{l_j +1}\\
+            & < d(q,\, \lambda) + 2^{\ell_j +1} + 2^{\ell_j +1} = d(q,\, \lambda) + 2 \cdot 2^{\ell_j +1}\\
+            & < d_1^* + 2^{\ell_j +1} + 2 \cdot 2^{\ell_j +1} = d_1^* + 3 \cdot 2^{\ell_j +1}\\
             & < d_1^* + \frac{3}{2} d_1^* = \frac{5}{2} d_1^*
     \end{align*}
     So $d(q,\, u) < \frac{5}{2} d_1^*$ for all points $u \in T$, which concludes the proof.
 \end{proof}
 
 \begin{theo}[Time complexity of Algorithm \ref{alg:search1}]
-    Let $d_1^* = d(q,\, \nn_1)$ be the distance from $q$ to the nearest neighbor and $d_{\min}$ be the minimum pairwise distance of $R \cup \{q\}$.\\
+    Let $d_{\min}$ be the minimum pairwise distance of $R \cup \{q\}$.
     Algorithm  \ref{alg:search1} has time complexity $\bigO (P^2 4^\ddim \log \Delta + P(\frac{5}{2} \frac{d_1^*}{d_{\min}})^\ddim)$.
 \end{theo}
 \begin{proof}
     We bound separately the complexity of the loop and the last brute force phase.\\
-    Let $j$ be the last iteration of the loop, such that $d(q,\ \lambda) \geq 3 \cdot 2^{l_j+1}$.
-    For each $i < j$ we have that $d(q,\, \lambda) < 3 \cdot 2^{l_i+1}$, so $Q_i \subseteq B(q,\, 4 \cdot 2^{l_i+1})$, hence we can apply Theorem \ref{thm:ddbound} to conclude $\card{Q_i} \leq P 4^\ddim$.
-
-    When transitioning from iteration $i-1$ to $i$, each point $q \in Q_{i-1}$ may contribute its children at level $l_i$.
-    Since these children lie within distance $2^{l_i+1}$ of $q$ and are $2^{l_i}$-separated, we have $\card{\Children{u}{l_i}} \leq P$, so that the total number of visited nodes at each iteration is $\card{C_i} \leq P^2 4^\ddim$.
-    
+    Let $j$ be the last iteration of the loop, such that $d(q,\ \lambda) \geq 3 \cdot 2^{\ell_j+1}$.
+    For each $i < j$ we have that $d(q,\, \lambda) < 3 \cdot 2^{\ell_i+1}$, so $Q_i \subseteq B(q,\, 4 \cdot 2^{\ell_i+1})$, hence we can apply Theorem \ref{thm:ddbound} to conclude $\card{Q_i} \leq P 4^\ddim$.
+    When transitioning from iteration $i-1$ to $i$, each point $q \in Q_{i-1}$ may contribute its children at level $\ell_i$.
+    Since these children lie within distance $2^{\ell_i+1}$ of $q$ and are $2^{\ell_i}$-separated, we have $\card{\Children{u}{\ell_i}} \leq P$, so that the total number of visited nodes at each iteration is $\card{C_i} \leq P^2 4^\ddim$.
     After iteration $j$, by Lemma \ref{lemma:lastSearch1}, $T \subseteq B(q, \frac{5}{2} d_1^*)$, and $T$ is $d_{\min}$-separated. We can hence apply again Theorem \ref{thm:ddbound} to obtain the bound $\card{T} \leq P (\frac{5}{2} \frac{d_1^*}{d_{\min}})^\ddim$.
 \end{proof}
 
@@ -137,7 +140,7 @@ We also report here the results of analysis of the algorithm in terms of both th
 \end{theo}
 
 \begin{proof} (sketch)\\
-    Elkin and Kurlin in \cite{EK24} Lemma 4.8 proved that a loop condition similar to the one in line \ref{alg2:endCondition} makes the number of iteration $\bigO(c^2 \log n)$.
+    Elkin and Kurlin in \cite{EK23} Lemma 4.8 proved that a loop condition similar to the one in line \ref{alg2:endCondition} makes the number of iteration $\bigO(c^2 \log n)$.
     In every iteration, as previously analysed, $P^2 4^\ddim$ nodes are considered.
     It remains to understand how many nodes are visited after the loop ends.
     Let $j$ be the last iteration of the loop.
@@ -154,7 +157,7 @@ The basic structure of the algorithm is the same as finding the Nearest Neighbor
 At each iteration, we identify a so-called \textbf{$\lambda$-point}, which allows to define a suitable search radius for the inclusion in $Q_i$ (line \ref{alg3:QiCondition}).
 After reaching a certain end condition (line \ref{alg3:endCondition}), we collect all the nodes in the subtrees of the points selected in the last iteration, and use the brute force procedure of Algorithm \ref{alg:bfNN} to find $NN_R(q,\, k)$.
 
-The analysis will also be similar to the $k=1$ case: during the descent, at each iterations of the algorithm we will bound the number of nodes taken into consideration, and after the last iteration every point considered will be within a ball centered at $q$ with radius proportional to $d(q,\, \nn_k)$, where $\nn_k$ is the $k$-th nearest neighbor.
+The analysis will also be similar to the $k=1$ case: during the descent, at each iterations of the algorithm we will bound the number of nodes taken into consideration, and after the last iteration every point considered will be within a ball centered at $q$ with radius proportional to $d_k^* = d(q,\, \nn_k)$, where $\nn_k$ is the $k$-th nearest neighbor.
 
 \begin{algorithm}
 \caption{searchKNearestNeighbors($q$, $\T$, $k$)}\label{alg:searchK}
@@ -165,101 +168,107 @@ The analysis will also be similar to the $k=1$ case: during the descent, at each
     \State $i \leftarrow 0$
     \State $Q_0 \leftarrow \{r\}$
     \Comment{$r$ is the root of $\T$.}
-    \State $l_0 \leftarrow +\infty$
+    \State $\ell_0 \leftarrow +\infty$
     \Repeat
         \State $i \leftarrow i+1$
-        \State $l_i \leftarrow \Next{Q_{i-1}}{l_{i-1}}$
-        \State $C_i \leftarrow Q_{i-1} \cup \Children{Q_{i-1}}{l_i}$
+        \State $\ell_i \leftarrow \Next{Q_{i-1}}{\ell_{i-1}}$
+        \State $C_i \leftarrow Q_{i-1} \cup \Children{Q_{i-1}}{\ell_i}$
         \Comment {$C_i$ is the set of candidates of iteration $i$.}
-        \State $\lambda \leftarrow$ find$\lambda$Point($q$, $C_i$, $l_i$, $k$)
+        \State $\lambda \leftarrow$ find$\lambda$Point($q$, $C_i$, $\ell_i$, $k$)
             \label{alg3:lambdaCall}
-        \State $Q_i \leftarrow \{u \in C_i \mid d(q,\, u) \leq d(q,\, \lambda) + 2 \cdot 2^{l_i +1}\}$ 
+        \State $Q_i \leftarrow \{u \in C_i \mid d(q,\, u) \leq d(q,\, \lambda) + 2 \cdot 2^{\ell_i +1}\}$ 
             \label{alg3:QiCondition}
-    \Until {$d(q,\, \lambda) \geq 2 \cdot 2^{l_i +1}$}
+    \Until {$d(q,\, \lambda) \geq 2 \cdot 2^{\ell_i +1}$}
         \label{alg3:endCondition}
-    \State $T \leftarrow \bigcup_{u \in Q_i} \T(u,\, l_i)$
+    \State $T \leftarrow \bigcup_{u \in Q_i} \T(u,\,\ell_i)$
     \State \Return bruteForceKNearestNeighbors($q$, $T$, $k$)
         \label{alg3:lastbf}
 \end{algorithmic}
 \end{algorithm}
 
 \subsubsection{The \texorpdfstring{$\lambda$}{λ}-point}
-In any given cover set $\T_l$ of the built CCT, the $\lambda$-point is a special point of $T_l$ that ensures we are including at least $k$ points of $R$ going down the tree.
+In any given cover set $\T_\ell$ of the built CCT, the $\lambda$-point is a special point of $\T_\ell$ that ensures we are including at least $k$ points of $R$ going down the tree.
 
 \begin{defn}[$\lambda$-point]
-    Let $\T$ be a CCT built on the reference set $R$. Fix the query point $q \in \Universe$ and the cover set $T_l$ for some level $l$. 
-    Consider $T_l = \{p_1,\, p_2, \dots, p_{\card{T_l}}\}$ sorted by distance from $q$: $d(q,\, p_1) \leq d(q,\, p_2) \leq \dots \leq d(q,\, p_{\card{T_l}})$.
-    The \textbf{$\lambda$-point} is the point $p_j \in T_l$ with minimum index $j$ such that
+    Let $\T$ be a CCT built on the reference set $R$. Fix the query point $q \in \Universe$ and a level $\ell \in \mathbb{Z}$. 
+    Consider the cover set $\T_\ell = \{p_1,\, p_2, \dots, p_{\card{T_\ell}}\}$ sorted by distance from $q$: $d(q,\, p_1) \leq d(q,\, p_2) \leq \dots \leq d(q,\, p_{\card{\T_\ell}})$.
+    The \textbf{$\lambda$-point} is the point $p_j \in \T_\ell$ with minimum index $j$ such that
     \[
-        \card{\bigcup_{i \leq j} \T(p_i,\, l)} = \sum_{i=1}^j \card{\T(p_i,\, l)} \geq k
+        \card{\bigcup_{i \leq j} \T(p_i,\, \ell)} = \sum_{i=1}^j \card{\T(p_i,\, \ell)} \geq k
     \]
 \end{defn}
 
 In the context of Algorithm \ref{alg:searchK}, the $\lambda$-point is the first point we meet, in order of distance from $q$, that ensures at least $k$ points will be considered in the next iteration of the algorithm.
-In the definition we already used the intuitive fact that the lower subtrees at level $l$ of points in $T_l$ are disjoint sets.
-In particular if we consider the whole cover set, the lower subtrees are a partition of $R$.\\
-It is interesting to notice that since we are considering the points in increasing order of distance from $q$, and every subtree always contains at least one point ($p_i$ itself), the $\lambda$-point is among the first $k$ points of $T_l$, or $\lambda \in NN_{T_l}(q,\, k)$.
+In the definition we already used the intuitive fact that the lower subtrees at level $\ell$ of points in $\T_\ell$ are disjoint sets.
+In particular if we consider the whole cover set, the lower subtrees are a partition of $R$.
+It is interesting to notice that since we are considering the points in increasing order of distance from $q$, and every subtree always contains at least one point ($p_i$ itself), the $\lambda$-point is among the first $k$ points of $\T_\ell$, or $\lambda \in NN_{\T_\ell}(q,\, k)$.
 This fact justifies the steps in Algorithm \ref{alg:findLambda}.
 
 \begin{algorithm}
-\caption{find$\lambda$Point($q$, $S$, $l$, $k$)}\label{alg:findLambda}
+\caption{find$\lambda$Point($q$, $S$, $\ell$, $k$)}\label{alg:findLambda}
 \begin{algorithmic}[1]
-    \Require $S \subseteq T_l$
+    \Require $S \subseteq \T_\ell$
     \Ensure Returned point is the $\lambda$-point of $S$
     
     \State $m = \min \{k,\, \card{S}\}$
     \State $(p_1,\, p_2, \dots, p_m) \leftarrow$ bruteForceKNearestNeighbors($q$, $S$, $k$)
         \label{alg4:bf}
-    \State find smallest $j$ such that $\sum_{i=1}^j \card{\T(p_i,\, l)} \geq k$
+    \State find smallest $j$ such that $\sum_{i=1}^j \card{\T(p_i,\, \ell)} \geq k$
         \label{alg4:sum}
     \State \Return $p_j$
 \end{algorithmic}
 \end{algorithm}
 
 \begin{theo}[Time complexity of Algorithm \ref{alg:findLambda}]\label{thm:lambdaComplexity}
-    Let $S$ be a subset of $T_l$ for some level $l$.\\
+    Let $S$ be a subset of $T_\ell$ for some level $\ell$.\\
     Algorithm \ref{alg:findLambda} has time complexity $\bigO(\card{S} \log k + k)$.
 \end{theo}
 \begin{proof}
     Line \ref{alg4:bf} calls Algorithm \ref{alg:bfNN} which returns in time $\bigO(\card{S} \log k)$.\\
-    We assume that $\card{\T(p,\, l)}$ can be read in time $\bigO(1)$ for every combination of $p \in R$ and $l \in \mathbb{Z}$, as it can easily be cached in the structure at construction time, without changing the asymptotic time complexity of Algorithm \ref{alg:insert}.
-    This means line \ref{alg4:sum} has complexity $\bigO(k)$.
+    We assume that $\card{\T(p,\, \ell)}$ can be read in time $\bigO(1)$ for every combination of $p \in R$ and $\ell \in \LT$; this means line \ref{alg4:sum} has complexity $\bigO(k)$.
     The total time complexity is hence $\bigO(\card{S} \log k + k)$.
 \end{proof}
 
-Consider the $k$-th nearest neighbor $\nn_k$ and its lowest ancestor $\gamma_i$ found so far at iteration $i$.
+In the proof of the previous theorem, we assumed that $\card{\T(p,\, \ell)}$ can be read in constant time.
+We justify this claim by keeping extra information in the data structure: we cache the subtree size for every node at each level where it possesses children.
+Even with this augmentation, the total space occupied by the structure remains $\bigO(n)$; a similar approach is already used to solve problems outside of k-NN search (see \cite{PPP25}).
+We track these subtree sizes by updating the corresponding counters during construction.
+After inserting a point, we ascend the tree from the insertion point and increment the cached counters for all affected ancestor pairs $(u,\, \ell)$.
+Since we update at most one counter per level and ascend at most $\bigO(\log \Delta)$ levels, this modification does not affect the asymptotic performance of the insertion algorithm and is easy to implement in practice.
+
+Consider now the $k$-th nearest neighbor $\nn_k$ and its lowest ancestor $\gamma_i$ found so far at iteration $i$.
 The $\lambda$-point is such that $d(q,\, \lambda) \leq d(q,\, \gamma_i)$, and the following lemma holds.
 
 \begin{lemma}\label{lemma:lambdaDist}
     At each iteration $i$ of Algorithm \ref{alg:searchK}
     \[
-        |d(q,\, \lambda)- d(q,\, \nn_k)| < 2^{l_i +1}
+        |d(q,\, \lambda)- d(q,\, \nn_k)| < 2^{\ell_i +1}
     \]
 \end{lemma}
 \begin{proof}
-    We need to prove that $d(q,\, \lambda) < d(q,\, \nn_k) + 2^{l_i +1}$ and $d(q,\, \nn_k) < d(q,\, \lambda) + 2^{l_i +1}$.\\
+    We need to prove that $d(q,\, \lambda) < d(q,\, \nn_k) + 2^{\ell_i +1}$ and $d(q,\, \nn_k) < d(q,\, \lambda) + 2^{\ell_i +1}$.\\
 
     Let $\gamma_i$ be the lowest ancestor of $\nn_k$ found so far.
     Consider the points of $C_i = \{p_1,\, p_2, \dots, p_{\card{S}}\}$ sorted by increasing distance from $q$.\\
     By definition of $\lambda$-point $\lambda = p_j$ we have that
     \[
-        \sum_{t=1}^{j-1} \card{\T(p_t,\, l_i)} < k
+        \sum_{t=1}^{j-1} \card{\T(p_t,\,\ell_i)} < k
     \]
     This means that $\nn_k$ is not contained in the lower subtrees of the first $j-1$ points of $C_i$, or in other words $d(q,\, \lambda) \leq d(q,\, \gamma_i)$.
     Then, by triangle inequality and the \textit{covering} property
     \[
-        d(q,\, \lambda) \leq d(q,\, \gamma_i) \leq d(q,\, \nn_k) + d(\nn_k, \gamma_i) < d(q,\, \nn_k) + 2^{l_i +1} 
+        d(q,\, \lambda) \leq d(q,\, \gamma_i) \leq d(q,\, \nn_k) + d(\nn_k, \gamma_i) < d(q,\, \nn_k) + 2^{\ell_i +1} 
     \]
     Which proves the first inequality; the second one is proven by contradiction.\\
 
-    Assume that $d(q,\, \nn_k) \geq d(q,\, \lambda) + 2^{l_i +1}$.
-    Then by the \textit{containment} property (Theorem \ref{thm:discdist}) $\nn_k$ would be too far to be part of $\T(\lambda,\, l_i)$, as well as any other point further than $\nn_k$ from $q$.
+    Assume that $d(q,\, \nn_k) \geq d(q,\, \lambda) + 2^{\ell_i +1}$.
+    Then by the \textit{containment} property (Theorem \ref{thm:discdist}) $\nn_k$ would be too far to be part of $\T(\lambda,\,\ell_i)$, as well as any other point further than $\nn_k$ from $q$.
     This implies
     \[
-        \sum_{t=1}^j \card{\T(p_t,\, l_i)} < k
+        \sum_{t=1}^j \card{\T(p_t,\,\ell_i)} < k
     \]
     which contradicts our choice of $\lambda$-point.\\
-    We therefore obtain $d(q,\, \nn_k) < d(q,\, \lambda) + 2^{l_i +1}$, which concludes the proof.
+    We therefore obtain $d(q,\, \nn_k) < d(q,\, \lambda) + 2^{\ell_i +1}$, which concludes the proof.
 \end{proof}
 
 \subsubsection{Analysis of the algorithm}
@@ -275,16 +284,16 @@ The rest of the proof follows the same argument as for Algorithm \ref{alg:search
     
     \textbf{Base case ($i = 0$)}: the root $r \in Q_0$ by construction.
 
-    \textbf{Inductive step ($i \geq 1$)}: let $\gamma_i \in T_{l_i}$ be the lowest level ancestor visited so far, for some $\nn_j$, with $1 \leq j \leq k$.
+    \textbf{Inductive step ($i \geq 1$)}: let $\gamma_i \in T_{\ell_i}$ be the lowest level ancestor visited so far, for some $\nn_j$, with $1 \leq j \leq k$.
     By induction $\gamma_i$ will be considered in the selection of line \ref{alg3:QiCondition}, since in the previous iteration either $\gamma_i \in Q_{i-1}$, or its parent $\parent{\gamma_i} \in Q_{i-1}$.
 
     Since $\gamma_i$ is the ancestor of some $\nn_j$
     \[
-        d(q,\ \gamma_i) < d(q,\, \nn_j) + 2^{l_i +1} \leq d(q,\, \nn_k) + 2^{l_i +1}
+        d(q,\ \gamma_i) < d(q,\, \nn_j) + 2^{\ell_i +1} \leq d(q,\, \nn_k) + 2^{\ell_i +1}
     \]
-    Also, by Lemma \ref{lemma:lambdaDist}, $d(q,\, \nn_k) < d(p,\, \lambda) + 2^{l_i +1}$. Putting everything together
+    Also, by Lemma \ref{lemma:lambdaDist}, $d(q,\, \nn_k) < d(p,\, \lambda) + 2^{\ell_i +1}$. Putting everything together
     \[
-        d(q,\ \gamma_i) < d(q,\, \nn_k) + 2^{l_i +1} < d(p,\, \lambda) + 2 \cdot 2^{l_i +1}
+        d(q,\ \gamma_i) < d(q,\, \nn_k) + 2^{\ell_i +1} < d(p,\, \lambda) + 2 \cdot 2^{\ell_i +1}
     \]
     Therefore we conclude that $\gamma_i \in Q_i$.
 \end{proof}
@@ -296,7 +305,7 @@ The rest of the proof follows the same argument as for Algorithm \ref{alg:search
     Lemma \ref{lemma:searchAncestorK} already proves that we are not pruning away any ancestor of the $k$-nearest neighbors.
     Let $j$ be the last iteration of the loop.
     Since every ancestor is in $Q_j$, we clearly have $NN_R(q,\, k) \subseteq T$, and we correctly return the $k$-nearest neighbors in line \ref{alg3:lastbf}.
-    The edge case $l_j = -\infty$ is also handled correctly, as $Q_j$ will always contain at least $k$ points, which will later be returned as the $k$-nearest neighbors.
+    The edge case $\ell_j = -\infty$ is also handled correctly, as $Q_j$ will always contain at least $k$ points, which will later be returned as the $k$-nearest neighbors.
 \end{proof}
 
 The Lemmas developed so far also give us a relatively straightforward analysis of the time complexity of the algorithm, which will be similar in structure as the analysis of Algorithm \ref{alg:search1}.
@@ -306,17 +315,17 @@ As before, we first prove a supporting lemma.
     After the last iteration $j$ of the loop of Algorithm \ref{alg:searchK}, $T \subseteq B(q, 5 d_k^*)$
 \end{lemma}
 \begin{proof}
-    After iteration $j$ we have $d(q,\, \lambda) \geq 2 \cdot 2^{l_j +1}$.
-    By Lemma \ref{lemma:lambdaDist} we also have that $d(q,\, \nn_k) > d(q,\, \lambda) - 2^{l_j +1}$. Putting everything together we get
+    After iteration $j$ we have $d(q,\, \lambda) \geq 2 \cdot 2^{\ell_j +1}$.
+    By Lemma \ref{lemma:lambdaDist} we also have that $d(q,\, \nn_k) > d(q,\, \lambda) - 2^{\ell_j +1}$. Putting everything together we get
     \[
-        d(q,\, \nn_k) > d(q,\, \lambda) - 2^{l_j +1} \geq 2 \cdot 2^{l_j +1} - 2^{l_j +1} = 2^{l_j +1}
+        d(q,\, \nn_k) > d(q,\, \lambda) - 2^{\ell_j +1} \geq 2 \cdot 2^{\ell_j +1} - 2^{\ell_j +1} = 2^{\ell_j +1}
     \]
     Consider now an arbitrary point $u \in T$ and its ancestor $v \in Q_j$.
-    By the selection of line \ref{alg3:QiCondition} $d(q,\, v) \leq d(q,\, \lambda) + 2 \cdot 2^{l_j +1}$, and by the \textit{containment} property (Theorem \ref{thm:discdist}) $d(v,\, u) < 2^{l_j +1}$.
+    By the selection of line \ref{alg3:QiCondition} $d(q,\, v) \leq d(q,\, \lambda) + 2 \cdot 2^{\ell_j +1}$, and by the \textit{containment} property (Theorem \ref{thm:discdist}) $d(v,\, u) < 2^{\ell_j +1}$.
     \begin{align*}
         d(q,\, u) & \leq d(q,\, v) + d(v,\, u)\\
-            & < d(q,\, \lambda) + 2 \cdot 2^{l_j +1} + 2^{l_j +1} = d(q,\, \lambda) + 3 \cdot 2^{l_j +1}\\
-            & < d(q\, \nn_k) + 2^{l_j +1} + 3 \cdot 2^{l_j +1} = d_k^* + 4 \cdot 2^{l_j +1}\\
+            & < d(q,\, \lambda) + 2 \cdot 2^{\ell_j +1} + 2^{\ell_j +1} = d(q,\, \lambda) + 3 \cdot 2^{\ell_j +1}\\
+            & < d(q\, \nn_k) + 2^{\ell_j +1} + 3 \cdot 2^{\ell_j +1} = d_k^* + 4 \cdot 2^{\ell_j +1}\\
             & < d_k^* + 4 d_k^* = 5 d_k^*
     \end{align*}
     So $d(q,\, u) < 5 d_k^*$ for all points $u \in T$, which concludes the proof.
@@ -328,17 +337,15 @@ As before, we first prove a supporting lemma.
 \end{theo}
 \begin{proof}
     We bound separately the complexity of the loop and the last brute force phase.\\
-    Let $j$ be the last iteration of the loop, such that $d(q,\ \lambda) \geq 2 \cdot 2^{l_j+1}$.
-    For each $i < j$ we have that $d(q,\, \lambda) < 2 \cdot 2^{l_i+1}$, so $Q_i \subseteq B(q,\, 4 \cdot 2^{l_i+1})$ and is $2^{l_i}$-separated, hence we can apply Theorem \ref{thm:ddbound} to conclude $\card{Q_i} \leq P 4^\ddim$.\\
-    When transitioning from iteration $i-1$ to $i$, each point $q \in Q_{i-1}$ may contribute its children at level $l_i$.
-    Since these children lie within distance $2^{l_i+1}$ of $q$ and are $2^{l_i}$-separated, we have $\card{\Children{u}{l_i}} \leq P$, so that the total number of visited nodes at each iteration is $\card{C_i} \leq P^2 4^\ddim$.\\
+    Let $j$ be the last iteration of the loop, such that $d(q,\ \lambda) \geq 2 \cdot 2^{\ell_j+1}$.
+    For each $i < j$ we have that $d(q,\, \lambda) < 2 \cdot 2^{\ell_i+1}$, so $Q_i \subseteq B(q,\, 4 \cdot 2^{\ell_i+1})$ and is $2^{\ell_i}$-separated, hence we can apply Theorem \ref{thm:ddbound} to conclude $\card{Q_i} \leq P 4^\ddim$.
+    When transitioning from iteration $i-1$ to $i$, each point $q \in Q_{i-1}$ may contribute its children at level $\ell_i$.
+    Since these children lie within distance $2^{\ell_i+1}$ of $q$ and are $2^{\ell_i}$-separated, we have $\card{\Children{u}{\ell_i}} \leq P$, so that the total number of visited nodes at each iteration is $\card{C_i} \leq P^2 4^\ddim$.
     By Theorem \ref{thm:lambdaComplexity}, the procedure called in line \ref{alg3:lambdaCall}, has time complexity $\bigO(\card{C_i} \log k + k) = \bigO(P^2 4^\ddim \log k + k)$.
     Since we iterate at most $\card \LT = \bigO(\log \Delta)$ times, the complexity of the looping phase is $\bigO((P^2 4^\ddim \log k + k) \log \Delta)$.
-
     After iteration $j$, by Lemma \ref{lemma:lastSearchK} we have that $T \subseteq B(q,\, 5 d_k^*)$, and $T$ is $d_{\min}$-separated.
     We can hence apply again Theorem \ref{thm:ddbound} to obtain the bound $\card{T} \leq P (5 \frac{d_k^*}{d_{\min}})^\ddim$.
     Algorithm \ref{alg:bfNN} is now run with time complexity $\bigO(\card{T} \log k) = \bigO(P (5 \frac{d_k^*}{d_{\min}})^\ddim \log k)$.
-
     In conclusion, the total time complexity is $\bigO((P^2 4^\ddim \log k + k) \log \Delta + P (5 \frac{d_k^*}{d_{\min}})^\ddim \log k)$
 \end{proof}
 
@@ -354,13 +361,12 @@ We also report the time complexity of the algorithm using the expansion constant
 \end{theo}
 
 \begin{proof} (sketch)\\
-    Elkin and Kurlin in \cite{EK24} Lemma 4.8 proved that the loop condition of line \ref{alg3:endCondition} makes the number of iteration $\bigO(c^2 \log n)$.
+    Elkin and Kurlin in \cite{EK23} Lemma 4.8 proved that the loop condition of line \ref{alg3:endCondition} makes the number of iteration $\bigO(c^2 \log n)$.
     In every iteration, as previously analysed, $P^2 4^\ddim$ nodes are considered, and the procedure called in line \ref{alg3:lambdaCall} has complexity $\bigO(P^2 4^\ddim \log k + k)$.
-    It remains to understand how many nodes are visited after the loop ends.\\
+    It remains to understand how many nodes are visited after the loop ends.
     Let $j$ be the last iteration of the loop.
     By Lemma \ref{lemma:lastSearchK} $T \subseteq B(q,\, 5 d(q,\, \nn_k))$.
     By applying the definition of $c = c(R \cup \{q\})$ three times, we obtain $\card{T} \leq c^3 \card{B_{R\cup \{q\}}(q,\, \frac{5}{8} d(q,\, \nn_k)} \leq c^3 k$ (since the smaller ball can only contain up to $k$ points).
     Running Algorithm \ref{alg:bfNN} on $T$ has complexity $\bigO(c^3 k \log k)$.
-
     The total complexity is hence $\bigO((P^2 4^\ddim \log k + k)c^2 \log n + c^3 k \log k)$.
 \end{proof}

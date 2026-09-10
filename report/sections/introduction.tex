@@ -11,7 +11,10 @@ The generality of the problem makes it relevant to a wide range of applications,
 
 By finding all $k$ points closest to $q$ we mean the following: let $d_1 \leq d_2 \leq \dots \leq d_n$ be the distances from $q$ to the points in some set $S$, sorted in nondecreasing order.
 The $k$-nearest neighbors set of $q$ is $NN_S(q,\,k) = \{u \in S \mid d(q,\, u) \leq d_k\}$, and solving the $k$-Nearest Neighbors problem consists in finding $NN_R(q,\,k)$.
-It is often acceptable to return any subset of the first $k$ points of $NN_R(q,\,k)$, disregarding potential points at the same distance as the furthest point from $q$ in the set.\\
+In many applications, it is acceptable to return any subset containing the first $k$ nearest points in $NN_R(q,\,k)$.
+In particular, all points at distance strictly less than $d_k$ must be included, while any subset of the points at distance exactly $d_k$ may be selected to complete the result, disregarding additional points tied at $d_k$.
+
+
 By using a max-heap \cite{cormen2022introduction}, it is easy to solve the problem in $\bigO(n \log k)$ time by scanning $R$, as seen in Algorithm \ref{alg:bfNN}.
 While simple, this algorithm has unacceptable performance for large reference sets $R$; it is also worth noting that the $\bigO(\cdot)$ notation hides any complexity related to the computation of the distance function, which, in the case of the Euclidean space, is linear in the dimension of the space.\\
 
@@ -22,9 +25,11 @@ While simple, this algorithm has unacceptable performance for large reference se
     \Ensure Returned points are in $NN_S(q,\, k)$
     \State $H \leftarrow$ empty max-heap
     \ForAll {$p \in S$}
-        \State insert $p$ in $H$ with key $d(q,\, p)$
-        \If {$\card{H} > k$}
+        \If {$\card{H} < k$}
+            \State insert $p$ in $H$ with key $d(q,\, p)$
+        \ElsIf {$d(q,\, p) < \text{max-key}(H)$}
             \State remove from $H$ the point with maximum key
+            \State insert $p$ in $H$ with key $d(q,\, p)$
         \EndIf
     \EndFor
     \State \Return the points in $H$ in reverse extraction order
@@ -34,27 +39,29 @@ While simple, this algorithm has unacceptable performance for large reference se
 Various data structures have thus been proposed to solve the problem in sublinear time.
 For example, KD-trees partition the space using hyperplanes to create a hierarchical structure.
 In the best-case scenario, specifically in low-dimensional spaces with well-distributed data, KD-trees can reduce the query time to $\bigO(\log n)$.
-However, they suffer significantly from the "curse of dimensionality": as the dimensionality increases, the number of nodes visited can grow rapidly, eventually approaching a linear scan in high dimensions.\\
+However, they suffer significantly from the "curse of dimensionality": as the dimensionality increases, the number of nodes visited can grow rapidly, eventually approaching a linear scan in high dimensions.
 Another popular approach is Locality-Sensitive Hashing (LSH), which uses hash functions to map nearby points into the same "buckets" with high probability.
 LSH is commonly used for approximate nearest neighbor search and therefore does not, in its standard formulation, guarantee exact answers.\\
 
 In this report we study a variation of the Cover Tree \cite{BKL06} tailored to exact nearest neighbor search.
 The structure remains compact, but the analysis is carried out in a metric setting through the doubling dimension and capacity of the host space.
-
+Studying the Cover Tree is essential because it represents a major milestone in our approach to Nearest Neighbor Search.
+Rather than deteriorating in high-dimensional environments, it offers strict mathematical guarantees that scale with the data's intrinsic geometry rather than its ambient space's explicit dimension.
+This makes it a critical structure for bridging theoretical robustness and practical efficiency across general metric spaces. To fully appreciate the significance of this structural advantage and the specific limitations it overcomes, it is necessary to first examine the landscape of spatial indexing methods that preceded it.
 
 \subsection{Previous work}
 
-Cover Trees were first proposed by Beygelzimer et al. \cite{BKL06}, building on the navigating-nets data structure proposed by Krauthgamer and Lee \cite{KL04}.\\
-Cover Trees were then refined into Compressed Cover Trees by Elkin and Kurlin \cite{EK24}, providing a more compact data structure and analyzing the complexity of the algorithms for finding the exact and $(1+\epsilon)$-approximate $k$-nearest neighbors in terms of the \textbf{expansion constant $c(R)$}.\\
-The present report follows the same structural idea but focuses on exact search and on complexity bounds expressed with the doubling dimension $\ddim$ of the metric space.\\
+Cover Trees were first proposed by Beygelzimer et al. \cite{BKL06}, building on the navigating-nets data structure proposed by Krauthgamer and Lee \cite{KL04}.
+Cover Trees were then refined into Compressed Cover Trees by Elkin and Kurlin \cite{EK23}, providing a more compact data structure and analyzing the complexity of the algorithms for finding the exact and $(1+\epsilon)$-approximate $k$-nearest neighbors in terms of the \textbf{expansion constant $c(R)$}.
+The present report follows the same structural idea but focuses on exact search and on complexity bounds expressed with the doubling dimension $\ddim$ of the metric space.
+
 For notational clarity, let the open ball of radius $r>0$ centered at a point $p \in \Universe$ be $B(p,r) = \{q \in \Universe \mid d(p, q) < r\}$.
 Given a set $S \subseteq \Universe$, we denote as $B_S(p, r) = B(p, r) \cap S$ the set of points of $S$ within distance $r$ from $p$.
 
 \begin{defn}[Expansion constant $c(S)$]\label{def:exp}
-    Let $S \neq \emptyset$ be a finite subset of the metric space $(\Universe, d)$.\\
-    The \textbf{expansion constant} $c(S)$ is the smallest value $c$ such that for all $p \in S$ and $r > 0$
+    For a finite subset $S \neq \emptyset$ of a metric space $(\Universe, d)$, the \textbf{expansion constant $c(S)$} is defined as:
     \[
-        \frac{\card{B_S(p, 2r)}}{\card{B_S(p, r)}} \leq c
+        c(S) = \max_{p \in S,\, r > 0} \frac{\card{B_S(p, 2r)}}{\card{B_S(p, r)}}
     \]
 \end{defn}
 
@@ -64,124 +71,21 @@ By parametrizing the analysis using $c = c(R)$ (or $c = c(R \cup \{q\})$ when se
 While not strictly dependent on the size of $R$, but rather on the distribution of its points, this parameter is highly sensitive to variations and can increase up to $c = n$ with a single outlier.
 
 
-\subsection{Our contribtion}
+\subsection{Our contribution}
 
-In this report, we present an overview of the Compressed Cover Tree data structure; in particular:
+In this report, we review the compressed cover tree data structure, focusing on its construction and on the implementation of nearest-neighbor and k-nearest neighbor queries. With respect to the formulation given in \cite{EK23}, we clean up some (minor) mistakes and introduce a number of novel enhancements, namely:
 \begin{itemize}
     \item We introduce in Definition \ref{def:dcap} the \textit{doubling capacity $P$} of the metric space $(\Universe,\, d)$, a new parameter closely related to the \textit{doubling constant $C$}.
-    \item We define the main properties of the structure in Definition  \ref{def:CCT}, introducing the \textit{consistency} property in the base definition.
+    \item We define the main properties of the structure in Definition  \ref{def:CCT}, properly isolating the \textit{consistency} property as one of the fundamental properties of the tree.
     \item We provide a new formulation for the insertion algorithm (Algorithm \ref{alg:insert}) which performs a single descent of the tree without requiring any subsequent ascent, and introduce Algorithm \ref{alg:search1} as a simplified version of the general search algorithm when $k = 1$.
-    \item We derive bounds on the asysmptotic complexities of the reported algorithm in terms of the doubling parameters of the ambient metric space and some geometric properties of the \textit{reference set $R$}.
+    \item We derive bounds on the asymptotic complexities of the reported algorithm in terms of the doubling parameters of the ambient metric space and some geometric properties of the \textit{reference set $R$}.
 \end{itemize}
 
-
-\subsection{Doubling dimension and doubling capacity}
-
-The algorithms presented in this report will be analyzed using the \textbf{doubling dimension} of the metric space $(\Universe, d)$ \cite{BWCA18} \cite{PPP25}.\\
-This parameter expresses a concept that is similar (although not equal) to the expansion constant, but is more consistent as it is a property of the ambient space, and is thus independent from $R$.
-The hope is that reference sets in a high-dimensional space may live in a manifold of low doubling dimension, making the analysis more meaningful.\\
-The doubling dimension is defined as follows.
-\begin{defn}[Doubling constant and doubling dimension]
-    The \textbf{doubling constant} $C$ of a metric space $(\Universe, d)$ is the maximum, over all choiches of $p \in \Universe$ and $r > 0$, of the minimum number of balls of radius $r$ required to cover the ball $B(p,\, 2r)$.\\
-    The \textbf{doubling dimension} $\ddim$ of $(\Universe, d)$ is defined as $\ddim = \log_2 C$.
-\end{defn}
-
-\begin{remark}
-    By definition, any metric space with at least 2 distinct points has doubling constant $C \geq 2$ and thus doubling dimension $\ddim \geq 1$.
-\end{remark}
-
-The doubling dimension captures the concept of "volume" growth, and has some interesting properties, some of which we report here from \cite{KL04} (defined using closed balls):
-\begin{itemize}
-    \item For $\Universe = \mathbb{R}^m$ with the Euclidean metric, $\ddim = \Theta(m)$.
-    \item For $\Universe_1 \subseteq \Universe_2$ with the same metric, $\ddim_1 \leq \ddim_2$.
-    \item For $\Universe = \bigcup_{i = 1}^m \Universe_i$ all with the same metric, $\ddim \leq \max_i \ddim_i + \log m$.
-\end{itemize}
-
-Another useful tool for complexity analysis is the concept of an $r$-separated set.
-This captures the idea of the sparsity of the points in a certain set, and is defined as follows.
-
-\begin{defn}[$r$-separated set]
-    A set $S \subseteq (\Universe, d)$ is said to be \textbf{$r$-separated} if for all distinct points $p, q \in S$ we have that $d(p, q) \geq r$.
-\end{defn}
-Following this definition, we introduce another property of the ambient space that we will use in the analysis: the \textbf{doubling capacity}, which can be thought of as a dual measure to the doubling constant $C$.
-
-\begin{defn}[Doubling capacity]\label{def:dcap}
-    The \textbf{doubling capacity} $P$ of a metric space $(\Universe, d)$ is the maximum, over all choiches of $p \in \Universe$ and $r > 0$, of the maximum size of an $r$-separated set contained in the ball $B(p,\, 2r)$.
-\end{defn}
-
-Fixing a specific ball in $\Universe$, the doubling constant and the doubling capacity are also known as the covering number and the packing number of that ball, and their relation is well known in the literature \cite{wu2016packing}.
-In particular, if either $C$ or $P$ is finite, then so is the other.
-The following lemma establishes their relationship.
-
-\begin{lemma}
-    Let $(\Universe, d)$ be a metric space with bounded \textit{doubling constant} $C$ and \textit{doubling capacity} $P$, then
-    \[
-        C \leq P \leq C^2
-    \]
-\end{lemma}
-\begin{proof}
-    We prove separately the two inequalities:
-    \begin{itemize}
-        \item $C \leq P$: notice that for any ball in $\Universe$ any maximal packing in the ball also induces a valid covering, by taking as the centers of the covering the points of the packing.
-        Since $C$ is the minimum over $\Universe$, we conclude that $C \leq P$.
-        \item $P \leq C^2$: by applying the definition of doubling constant twice, any ball of radius $2r$ can be covered by at most $C^2$ (open) balls of radius $r/2$. These smaller balls can contain at most a single point of any packing of the bigger ball, hence $P \leq C^2$.
-    \end{itemize}
-\end{proof}
-
-
-A Cover Tree is a data structure subdivided into levels, where each level $l \in \mathbb{Z}$ contains a $2^l$-separated subset of $R$.
-The following theorem relates $r$-separated sets and the doubling metrics we introduced so far (\cite{PPP25} Fact 3).
-
-\begin{theo}\label{thm:ddbound}
-    Let $S$ be a $r$-separated subset of the metric space $(\Universe, d)$ with doubling dimension $\ddim$ and doubling capacity $P$.\\
-    If $\ddim, P < +\infty$, then for any $t > r$ and $p \in \Universe$ we have
-    \[
-        \card{B_S(p,\, t)} \leq P 2^{\ceil{\log_2(\frac{t}{2r})} \ddim}
-        \begin{dcases}
-            = P(\frac{t}{2r})^{\ddim} & \text{if } \frac{t}{r} \text{ is a power of 2}\\
-            \leq P(\frac{t}{r})^{\ddim} & \text{otherwise}
-        \end{dcases}
-    \]
-\end{theo}
-\begin{proof}
-    By repeatedly applying the definition of doubling constant $k \geq 0$ times, we can fully cover the ball $B(p, t)$ with $C^k = 2^{k \ddim}$ balls of radius $\frac{t}{2^k}$.
-    After $k = \ceil{\log_2{\frac{t}{2r}}}$ iterations, each of these (open) balls has radius $\leq 2r$ and can thus contain at most $P$ points of $S$, hence $\card{B_S(p, t)} \leq P2^{k \ddim}$. The rest follows by simple algebraic manipulations.
-\end{proof}
-
-This result will be used extensively in the following sections, as it can bound the number of considered nodes of the tree in terms of $\ddim$ and $P$.\\
-
-\subsection{The aspect ratio}
-The analysis of the Cover Tree algorithms will also depend on the \textbf{aspect ratio} of the reference set $R$, which is defined as follows.
-
-\begin{defn}[Aspect ratio]
-    Let $R$ be a finite subset of a metric space, with $\card R \geq 2$. Then define
-    \[  d_{\max} = \max_{p,q \in R} d(p,q)\]
-    \[  d_{\min} = \min_{\substack{p,q \in R \\ p \neq q}} d(p,q)\]
-    The \textbf{aspect ratio} $\Delta$ of $R$ is defined as $\Delta = \frac{d_{\max}}{d_{\min}}$
-\end{defn}
-\begin{remark}
-    Since $R$ is finite, both $d_{\max}$ (the diameter of $R$) and $d_{\min}$ are well defined, and since $R$ has at least 2 points, $d_{\min} > 0$ and thus $\Delta \geq 1$.
-\end{remark}
-
-Theorem \ref{thm:ddbound} also gives us an interesting result about the aspect ratio of the reference set $R$.
-
-\begin{theo} \label{thm:aspectratio}
-    Let $R$ be a finite subset of a metric space with doubling dimension $\ddim$, and let $\Delta$ be the aspect ratio of $R$ and $n = \card R$ its cardinality.
-    Then $\Delta \geq \frac{1}{4} n^\frac{1}{\ddim}$.
-\end{theo}
-\begin{proof}
-    By viewing $R$ as a $d_{\min}$-separated set, and considering that it can always be enclosed in an open ball of radius $t > d_{\max}$ centered at any point $p \in R$, since $n = \card R = \card{B_R(p, t)}$ we can apply the first bound of Theorem \ref{thm:ddbound} and obtain (after taking the $\log_2$ on both sides)
-    \[
-        \log_2 n \leq \log_2(P) + \ceil{\log_2(\frac{t}{2d_{\min}})} \ddim = \log_2(\frac{P}{C}) + \ceil{\log_2(\frac{t}{d_{\min}})} \ddim
-    \]
-    Since $\log_2(\frac{P}{C}) \leq \log_2(C) = \ddim$ we get
-    \[
-        \log_2 n \leq (2+\log_2(\frac{t}{d_{\min}})) \ddim
-    \]
-    In the limit as $t \rightarrow d_{\max}$ from above, $\frac{t}{d_{\min}} = \Delta$ and
-    \[
-        \log_2 \Delta \geq \frac{1}{\ddim} \log_2 n -2
-    \]
-    from which the result immediately follows.
-\end{proof}
-
+\subsection{Organization of the report}
+The rest of the report is organized as follows:
+\begin{enumerate}
+    \item In Section \ref{sec:preliminaries} we introduce the main elements of the metric analysis performed in later sections. Namely, we introduce the \textbf{doubling dimension} and the \textbf{doubling capacity} of the ambient metric space, as well as the \textbf{aspect ratio} of the reference set.
+    \item In Section \ref{sec:covertree} we introduce the main ideas behind the cover tree, we rigorously define the compressed cover tree, and derive its main properties, which we will use throughout the rest of the report.
+    \item In Section \ref{sec:insert} we discuss how to build the data structure and we analyze the procedure to insert a new point into the structure.
+    \item In Section \ref{sec:search} we analyze the procedures used to solve the $k$-NN search problem, for the $k = 1$ case and for a generic value of $k$.
+\end{enumerate}

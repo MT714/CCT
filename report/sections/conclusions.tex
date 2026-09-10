@@ -4,18 +4,19 @@ By defining CCT over open balls and enforcing explicit invariants (\textit{Consi
 
 
 Our theoretical analysis parameterized algorithmic performance using intrinsic properties of the metric space, specifically the doubling dimension $\delta$ and doubling capacity $P$, together with the aspect ratio $\Delta$ of the reference ser $R$.\\
-Table \ref{tab:results} reports the time complexities of the main Algorithms (\ref{alg:insert}, \ref{alg:search1} and \ref{alg:searchK}), both in terms of only the proposed parameters (namely the doubling dimension, the doubling capacity and the aspect ratio), and in terms of the expansion constant $c$.
+
+Table \ref{tab:results} reports the time complexities of the main Algorithms (\ref{alg:build}, \ref{alg:search1} and \ref{alg:searchK}), both in terms of only the proposed parameters (namely the doubling dimension, the doubling capacity and the aspect ratio), and in terms of the expansion constant $c$.
 
 \begin{table}[ht]
     \centering
-    \caption{Time complexities of the presented algorithms. In the case of the $k$-NN search, the results suppose the simplified scenario where $k \ll P^2 4^\ddim \log k$. Note that the reported expansion constant $c$ is for the insertion algorithm $c = c(R \cup \{p\})$, and $c = c(R \cup \{q\})$ for the search algorithms.}
+    \caption{Time complexities of the presented algorithms. In the case of the $k$-NN search, the results suppose the simplified scenario where $k \ll P^2 4^\ddim \log k$. Note that the reported expansion constant $c$ is for the construction algorithm $c = c(R)$, and $c = c(R \cup \{q\})$ for the search algorithms.}
     \label{tab:results}
 
     \begin{tabular}{| l | c | c |}
         \hline
         Algorithm & Time complexity & w/ expansion constant c\\
         \hline
-        Insert $p$ & $\bigO(P^2 \log \Delta)$ & $\bigO(P^2 c^2 \log n)$\\
+        build $\T$ & $\bigO(P^2 n \log \Delta)$ & $\bigO(P^2 c^2 n \log n)$\\
         search NN & $\bigO (P^2 4^\ddim \log \Delta + P(\frac{5}{2} \frac{d_1^*}{d_{\min}})^\ddim)$ & $\bigO(P^2 4^\ddim c^2 \log n)$\\
         search $k$-NN & $\bigO((P^2 4^\ddim \log \Delta + P (5 \frac{d_k^*}{d_{\min}})^\ddim) \log k)$ & $\bigO((P^2 4^\ddim \log n + c k)c^2  \log k)$\\
         \hline
@@ -27,7 +28,7 @@ A key insight from our analysis is that introducing explicit geometric terminati
 \subsection*{Future Work}
 Several avenues remain open for future investigation:
 \begin{itemize}
-    \item \textbf{Empirical Evaluation}: Evaluating the practical performance and constant-factor overheads of this CCT implementation against standard Cover Trees \cite{BKL06}, and the Compressed Cover Trees from \cite{EK24}.
+    \item \textbf{Empirical Evaluation}: Evaluating the practical performance and constant-factor overheads of this CCT implementation against standard Cover Trees \cite{BKL06}, and the Compressed Cover Trees from \cite{EK23}.
     \item \textbf{Dynamic Maintenance}: Developing and analyzing algorithms for point deletions and dynamic tree rebalancing while maintaining invariant guarantees.
     \item \textbf{Approximate Search Extensions}: Extending the doubling metrics analysis to $(1+\epsilon)$-approximate $k$-nearest neighbor search to investigate whether the term depending on $\frac{d_k^*}{d_{\min}}$ can be relaxed in favor of standard trade-offs in $\epsilon$.
 \end{itemize}

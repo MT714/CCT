@@ -1,125 +1,124 @@
-\section{Building the structure}
+\section{Building the structure}\label{sec:insert}
 
 In this section we describe the algorithm used to build the structure of the Compressed Cover Tree.
 In particular, we introduce some utility functions used in this and the next sections, and we describe the insertion procedure, which can also be used to build the tree from scratch.
 
 \subsection{Utility functions}
-We first introduce two functions: $\Next{Q}{l}$ and $\Children{Q}{l}$.
-The first one returns the next level of the tree we have to explore after level $l$, and the second will return all the nodes at a level $l$ that are children of the points in $Q$.
+We first introduce two functions: $\Next{Q}{\ell}$ and $\Children{Q}{l}$.
+The first one returns the next level of the tree we have to explore after level $\ell$, and the second will return all the nodes at a level $\ell$ that are children of the points in $Q$.
 In the definitions below, we always suppose that the $\max$ function returns the value $-\infty$ if the considered set is empty.
 \begin{defn}[Next]
-    Given a CCT $\T$, a node $p \in \T$ and a level $l \leq \lvl{p}$, the function
+    Given a CCT $\T$, a node $p \in \T$ and a level $\ell \leq \lvl{p}$, the function
     \[
-        \Next{p}{l} = \max_{\substack{u \in \children p \\ \lvl u < l}} \lvl{u}
+        \Next{p}{\ell} = \max_{\substack{u \in \children p \\ \lvl u < \ell}} \lvl{u}
     \]
-    returns the highest level lower than $l$ among the children of $p$ (or $-\infty$ if $\children p = \emptyset$).\\
+    returns the highest level lower than $\ell$ among the children of $p$ (or $-\infty$ if none exist).\\
     The function is extended to a set $Q$ (returning $-\infty$ if $Q = \emptyset$):
     \[
-        \Next{Q}{l} = \max_{u \in Q} \mathit{Next}(u,\, l)
+        \Next{Q}{\ell} = \max_{u \in Q} \mathit{Next}(u,\, \ell)
     \]
 \end{defn}
-It is helpful to notice that $\Next{p}{l}$ returns the highest level among all the levels of the nodes in the lower subtree $\T(p,\, l) \setminus \{p\}$.
+It is helpful to notice that $\Next{p}{\ell}$ returns the highest level among all the levels of the nodes in the lower subtree $\T(p,\, \ell) \setminus \{p\}$.
 
 \begin{defn}[Children]
-    Given a CCT $\T$, a set $Q \subseteq R$ and a level $l \in \mathbb{Z}$, the function
+    Given a CCT $\T$, a set $Q \subseteq R$ and a level $\ell \in \mathbb{Z}$, the function
     \[
-        \Children{Q}{l} = \bigcup_{u \in Q} \{v \in \children{u} \mid \lvl{v} = l\}
+        \Children{Q}{\ell} = \bigcup_{u \in Q} \{v \in \children{u} \mid \lvl{v} = \ell\}
     \]
-    returns all the children of the points in $Q$ that are at level $l$.
+    returns all the children of the points in $Q$ that are at level $\ell$.
 \end{defn}
 
 
-Once we identify an appropriate level $l'$ with the function $\Next{Q}{l}$, we visit only the nodes $Q \cup \Children{Q}{l'}$ of that level.
+Once we identify an appropriate level $\ell'$ with the function $\Next{Q}{\ell}$, we visit only the nodes $Q \cup \Children{Q}{\ell'}$ of that level.
+
 
 \subsection{Insertion}
-The insertion procedure described in Algorithm \ref{alg:insert} assumes we have already built a CCT $\T$ for a reference set $R$, and we want to insert a new point $p \notin R$.
-Building a CCT from scratch can be done by inserting the points of $R$ one by one; we assume the first-point insertion is handled separately and therefore the procedure below requires $\T$ to be non-empty.\\
-The procedure iteratively descends the tree starting from the root.
-At each iteration $i$, we consider a level $l_i$ and build a set $Q_i$ of candidate ancestors of $p$ at level $l_i$.
-The candidates are selected by considering the children of the candidates from the previous iteration and checking if they satisfy the properties of the structure with respect to $p$ (in particular, the \textit{containment} property of Theorem \ref{thm:discdist}).
-After building the set of candidates $C_i$, we check if one of its points is a valid parent for $p$, and if so we assign it as such, eventually refining our selection at a later iteration.
 
+The insertion procedure described in Algorithm \ref{alg:insert} assumes we have already built a CCT $\T$ for a set $S \subset R$, and we want to insert a new point $p \in R \setminus S$.
+Building a CCT from scratch can be done by inserting the points of $R$ one by one; we assume the first-point insertion is handled separately and therefore the procedure below requires $\T$ to be non-empty.
 
 \begin{algorithm}
 \caption{insertPoint($p$, $\T$)}\label{alg:insert}
 \begin{algorithmic}[1]
-    \Require $\T$ built on set $R \neq \emptyset$, $p \notin R$
-    \Ensure $\T$ built on set $R \cup \{p\}$
+    \Require $\T$ built on set $S \neq \emptyset$, $p \notin S$
+    \Ensure $\T$ built on set $S \cup \{p\}$
 
     \State $i \leftarrow 0$
-    \State $l_0 \leftarrow +\infty$
+    \State $\ell_0 \leftarrow +\infty$
     \State $Q_0 \leftarrow \{r\}$
     \Comment{$r$ is the root of $\T$.}
     \State $\parent{p} \leftarrow r$
-    \While {$\Next{Q_i}{l_i} > -\infty$}
+    \While {$\Next{Q_i}{\ell_i} > -\infty$}
         \State $i \leftarrow i+1$
-        \State $l_i \leftarrow \Next{Q_{i-1}}{l_{i-1}}$
-        \State $C_i \leftarrow Q_{i-1} \cup \Children{Q_{i-1}}{l_i}$
+        \State $\ell_i \leftarrow \Next{Q_{i-1}}{\ell_{i-1}}$
+        \State $C_i \leftarrow Q_{i-1} \cup \Children{Q_{i-1}}{\ell_i}$
         \Comment {$C_i$ is the set of candidates of iteration $i$.}
-        \If {$\min_{u \in C_i} d(p,\, u) < 2^{l_i}$}
+        \If {$\min_{u \in C_i} d(p,\, u) < 2^{\ell_i}$}
             \State $\parent{p} \leftarrow \arg\min_{u \in C_i} d(p,\,u)$
         \EndIf
 
-        \State $Q_i \leftarrow \{u \in C_i \mid d(p,\, u) < 2^{l_i +1}\}$ \label{alg1:QiCondition}
+        \State $Q_i \leftarrow \{u \in C_i \mid d(p,\, u) < 2^{\ell_i +1}\}$ \label{alg1:QiCondition}
     \EndWhile
     
     \State $\lvl{p} \leftarrow \lvlfunc{p}{\parent{p}}$ \label{alg1:lvlfunc}
 \end{algorithmic}
 \end{algorithm}
 
+The procedure iteratively descends the tree starting from the root.
+At each iteration $i$, we consider a level $\ell_i$ and build a set $Q_i$ of candidate ancestors of $p$ at level $\ell_i$.
+The candidates are selected by considering the children of the candidates from the previous iteration and checking if they satisfy the properties of the structure with respect to $p$ (in particular, the \textit{containment} property of Theorem \ref{thm:discdist}).
+After building the set of candidates $C_i$, we check if one of its points is a valid parent for $p$, and if so we assign it as such, eventually refining our selection at a later iteration.
 To prove the correctness of the algorithm, we introduce the following lemma.
 
 \begin{lemma} \label{lemma:QiAll}
-    At every iteration $i$, the set $Q_i$ contains every point $u \in \T_{l_i}$ with $d(p,\, u) < 2^{l_i +1}$.
+    At every iteration $i$, the set $Q_i$ contains every point $u \in \T_{\ell_i}$ with $d(p,\, u) < 2^{\ell_i +1}$.
 \end{lemma}
 \begin{proof}
     We prove the claim by induction on $i$.
 
     Base case ($i=0$): by construction $Q_0=\{r\}$ and the root $r$ is the unique point in $\T_{+\infty}$, so the statement holds.
 
-    Inductive step ($i \geq 1$): suppose the claim holds for all iterations $j<i$. Let $u \in \T_{l_i}$ satisfy $d(p,\, u)<2^{l_i+1}$.
-    Since at iteration $i$ we never included points at level strictly lower than $l_i$, we have two cases to consider:
+    Inductive step ($i \geq 1$): suppose the claim holds for all iterations $j<i$. Let $u \in \T_{\ell_i}$ satisfy $d(p,\, u)<2^{\ell_i+1}$.
+    Since at iteration $i$ we never included points at level strictly lower than $\ell_i$, we have two cases to consider:
 
     \begin{itemize}
-        \item If $\lvl{u}>l_i$, then consider the previous iteration with corresponding level $l_{i-1}$.\\
-        Since $l_{i-1} > l_i$ we have that
+        \item If $\lvl{u} > \ell_i$, then consider the previous iteration with corresponding level $\ell_{i-1}$.\\
+        Since $\ell_{i-1} >\ell_i$ we have that
         \[
-            d(p,\, u) < 2^{l_i +1} < 2^{l_{i-1} +1}
+            d(p,\, u) < 2^{\ell_i +1} < 2^{\ell_{i-1} +1}
         \]
         Hence, by induction, $u \in Q_{i-1}$ and by line \ref{alg1:QiCondition} of the algorithm $u \in Q_i$.
 
-        \item If $\lvl{u}=l_i$, then by the triangle inequality on $\parent{u}$ and the \textit{covering} property of the CCT
+        \item If $\lvl{u} = \ell_i$, then by the triangle inequality on $\parent{u}$ and the \textit{covering} property of the CCT
         \[
             d(p,\, \parent{u})
                 \leq d(p,\, u)+d(u,\, \parent{u})
-                < 2^{l_i+1}+2^{l_i+1}
-                = 2^{l_i+2}
-                \leq 2^{l_{i-1}+1}
+                < 2^{\ell_i+1}+2^{\ell_i+1}
+                = 2^{\ell_i+2}
+                \leq 2^{\ell_{i-1}+1}
         \]
-        Hence $\parent{u}$ is at distance less than $2^{l_{i-1}+1}$ from $p$ and so, by the inductive hypothesis, $\parent{u} \in Q_{i-1}$.
+        Hence $\parent{u}$ is at distance less than $2^{\ell_{i-1}+1}$ from $p$ and so, by the inductive hypothesis, $\parent{u} \in Q_{i-1}$.
         Therefore by construction $u \in C_i$ which again results in $u \in Q_i$.
     \end{itemize}
 
     In both cases we conclude $u \in Q_i$ so the induction is complete.
 \end{proof}
 
-A corollary of the previous lemma is that during the execution of Algorithm \ref{alg:insert} we will visit every relevant level $l_i$ at which new points may be selected as the parent of $p$.
-This is because if a relevant point $u$ were omitted, then its entire chain of ancestors up to the root would also be omitted, which is not possible since the root $r$ is included in the very first candidate set $Q_0$.
+A corollary of the previous lemma is that during the execution of Algorithm \ref{alg:insert} we will visit every level $\ell_i$ at which new points may be selected as the parent of $p$.
+This is because if any such point $u$ were not discovered during the descent, then its entire chain of ancestors up to the root must have also been omitted in the search, which is not possible since the root $r$ is included in the very first candidate set $Q_0$.
 
 
-\begin{theo}[Correctness of Algorithm \ref{alg:insert}]
+\begin{theo}[Correctness of Algorithm \ref{alg:insert}]\label{thm:insertCorr}
     Algorithm \ref{alg:insert} correctly inserts a new point $p$ in $\T$.
 \end{theo}
 \begin{proof}
     Assume $\T \neq \emptyset$.
-    Let the descent produce the sets $Q_0,\dots,Q_t$ with associated levels $l_0>l_1>\dots>l_t$, where $Q_t$ is the last computed set.
-    Notice how the parent $\parent{p}$ is selected at the lowest visited level $l_j$ for which the condition $d(p,\, \parent{p}) < 2^{l_j}$ holds.
-
+    Let the descent produce the sets $Q_0,\dots,Q_t$ with associated levels $\ell_0>\ell_1>\dots>\ell_t$, where $Q_t$ is the last computed set.
+    Notice how the parent $\parent{p}$ is selected at the lowest visited level $\ell_j$ for which the condition $d(p,\, \parent{p}) < 2^{\ell_j}$ holds.
     Since in line \ref{alg1:lvlfunc} we assign a level to $p$ using the level selection function of Theorem \ref{thm:lvlfunc}, both the \textit{covering} and \textit{consistency} properties are satisfied.
-    In order to verify if the \textit{separation} property holds we need to verify that $d(p,\, u) \geq 2^l$ for any $l < \lvl{p}$ and $u \in \T_l$.\\
-    By Lemma \ref{lemma:QiAll}, in later iterations of the algorithm $i > j$ the set $Q_i$ contains every point $u \in \T_{l_i}$ at distance $d(p, u) < 2^{l_i +1}$, but since the selection of $\parent{p}$ doesn't update, each one of those points will be at distance $d(p,\, u) \geq 2^{l_i}$.
-    We are not skipping any relevant level, so the property holds for any level $l < l_j$ and point $u \in T_l$.
-
+    In order to verify if the \textit{separation} property holds we need to verify that $d(p,\, u) \geq 2^\ell$ for any $\ell < \lvl{p}$ and $u \in \T_\ell$.
+    By Lemma \ref{lemma:QiAll}, in later iterations of the algorithm $i > j$ the set $Q_i$ contains every point $u \in \T_{\ell_i}$ at distance $d(p, u) < 2^{\ell_i +1}$, but since the selection of $\parent{p}$ doesn't update, each one of those points will be at distance $d(p,\, u) \geq 2^{\ell_i}$.
+    We are not skipping any relevant level, so the property holds for any level $\ell <\ell_j$ and point $u \in T_\ell$.
     Since the insertion of $p$ respects the three properties defining the CCT, the algorithm is correct.
 \end{proof}
 
@@ -128,12 +127,10 @@ This is because if a relevant point $u$ were omitted, then its entire chain of a
 \end{theo}
 \begin{proof}
     We bound the number of nodes visited at every iteration, and the number of iterations.
-
-    At each iteration $i$, the algorithm operates on candidate sets $Q_i$, which are $2^{l_i}$-separated sets contained in a ball of radius $2^{l_i+1} = 2 \cdot 2^{l_i}$.
+    At each iteration $i$, the algorithm operates on candidate sets $Q_i$, which are $2^{\ell_i}$-separated sets contained in a ball of radius $2^{\ell_i+1} = 2 \cdot 2^{\ell_i}$.
     By definition of doubling capacity, we have $\card{Q_i} \leq P$.
-
-    When transitioning from iteration $i-1$ to $i$, each point $q \in Q_{i-1}$ may contribute its children at level $l_i$.
-    Since these children lie within distance $2^{l_i+1}$ of $q$ and are $2^{l_i}$-separated, we also have $\card{\Children{u}{l_i}} \leq P$.
+    When transitioning from iteration $i-1$ to $i$, each point $q \in Q_{i-1}$ may contribute its children at level $\ell_i$.
+    Since these children lie within distance $2^{\ell_i+1}$ of $q$ and are $2^{\ell_i}$-separated, we also have $\card{\Children{u}{\ell_i}} \leq P$.
     Therefore, the total number of candidates considered at each iteration $i$ is at most $\card{C_i} \leq P^2$.\\
     Since every iteration $i$ visits a different level in the level set of the tree, by Theorem \ref{thm:heightbound} we perform at most $\card{\LT} = \bigO(\log \Delta)$ iterations, each processing at most $P^2$ nodes, so the total time complexity is $\bigO(P^2 \log \Delta)$.
 \end{proof}
@@ -141,10 +138,44 @@ This is because if a relevant point $u$ were omitted, then its entire chain of a
 For completeness we report here the time complexity of Algorithm \ref{alg:insert} in terms of the expansion constant of Definition \ref{def:exp}.
 
 \begin{theo}[Time complexity in terms of the expansion constant]
-    Let $c = c(R \cup \{p\})$ be the expansion constant (Definition \ref{def:exp}) of the set $R \cup \{p\}$.\\
-    Algorithm \ref{alg:insert} has time complexity $\bigO(P^2 c^2 \log n)$.
+    Let $c = c(S \cup \{p\})$ be the expansion constant (Definition \ref{def:exp}) of the set $S \cup \{p\}$.\\
+    Algorithm \ref{alg:insert} has time complexity $\bigO(P^2 c^2 \log \card{S})$.
 \end{theo}
 \begin{proof}(sketch)\\
-    Elkin and Kurlin in \cite{EK24} Lemma 3.9 proved that the number of iterations of the algorithm is $\bigO(c^2 \log n)$.
-    The number of points visited at every iteration remains bounded by $P^2$, hence the total complexity is $\bigO(P^2 c^2 \log n)$.
+    Elkin and Kurlin in \cite{EK23} Lemma 3.9 proved that the number of iterations of the algorithm is $\bigO(c^2 \log \card{S})$.
+    The number of points visited at every iteration remains bounded by $P^2$, hence the total complexity is $\bigO(P^2 c^2 \log \card{S})$.
+\end{proof}
+
+\subsection{Building the tree}
+
+Building the entire tree is possible by simply repeatedly calling the insertion procedure for every point of $R$, as shown in Algorithm \ref{alg:build}.
+
+\begin{algorithm}
+\caption{buildTree($R$)}\label{alg:build}
+\begin{algorithmic}[1]
+    \Require $R \neq \emptyset$ finite subset of $(\Universe,\, d)$
+    \Ensure $\T$ CCT built on $R$
+
+    \State $\T \leftarrow \emptyset$
+    \State Pick and set a point $r \in R$ as the root of $\T$
+    \ForAll {$p \in R \setminus \{r\}$}
+        \State $\T \leftarrow$ insertPoint($p,\, \T$)
+    \EndFor
+    \State \Output $\T$
+\end{algorithmic}
+\end{algorithm}
+
+We iteratively build $\T$ on the subsets $\{r\} = S_1,\, S_2,\, \dots,\, S_n = R$ by adding a point at a time.
+The algorithm is clearly correct since Algorithm \ref{alg:insert} correctly inserts every point (by Theorem \ref{thm:insertCorr}); the total time complexity for building the CCT is given by the following Theorem.
+
+\begin{theo}[Time complexity of Algorithm \ref{alg:build}]
+    Algorithm \ref{alg:build} builds a CCT on the reference set $R$ in time $\bigO(P^2 n \log \Delta)$; in terms of the expansion constant $c = c(R)$ the complexity is $\bigO(P^2 c^2 n \log n)$.
+\end{theo}
+\begin{proof}
+    In a generic iteration of the loop we have $\T$ built on set $S_i = \{r,\, p_2,\, p_3,\, \dots,\, p_i\}$ and we insert the point $p_{i+1}$.
+    Algorithm \ref{alg:insert} has time complexity $\bigO(P^2 \log \Delta_i)$, where $\Delta_i$ is the aspect ratio of the set $S_i$.
+    Adding a new point may either increase the diameter $d_{\max}$ of $S_i$ or decrease its minimum pairwise distance $d_{\min}$; in any case, the aspect ratio may only increase $\Delta_{i+1} \geq \Delta_i$.
+    We can hence bound every $\Delta_i$ by the aspect ratio $\Delta$ of the reference set $R$.
+    Since we perform $n-1$ iterations, each taking time $\bigO(P^2 \log \Delta)$, the total time complexity of the algorithm is $\bigO(P^2 n \log \Delta)$.
+    In terms of the expansion constant, we can do similar considerations to bound $c(S_i \cup \{p_{i+1}\}) \leq c(R)$ and $\card{S_i} \leq \card{R} = n$, obtaining a total complexity of $\bigO(P^2 c^2 n \log n)$.
 \end{proof}

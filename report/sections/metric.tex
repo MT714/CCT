@@ -1,0 +1,111 @@
+\section{Preliminaries}\label{sec:preliminaries}
+
+The algorithms presented in this report will be analyzed using the \textbf{doubling dimension} of the metric space $(\Universe, d)$ \cite{BWCA18} \cite{PPP25}.
+This parameter expresses a concept that is similar (although not equal) to the expansion constant, but is more consistent as it is a property of the ambient space, and is thus independent from $R$.
+The hope is that reference sets in a high-dimensional space may live in a manifold of low doubling dimension, making the analysis more meaningful.\\
+The doubling dimension is defined as follows.
+\begin{defn}[Doubling constant and doubling dimension]
+    The \textbf{doubling constant} $C$ of a metric space $(\Universe, d)$ is the maximum, over all choices of $p \in \Universe$ and $r > 0$, of the minimum number of balls of radius $r$ required to cover the ball $B(p,\, 2r)$.\\
+    The \textbf{doubling dimension} $\ddim$ of $(\Universe, d)$ is defined as $\ddim = \log_2 C$.
+\end{defn}
+
+\begin{remark}
+    By definition, any metric space with at least 2 distinct points has doubling constant $C \geq 2$ and thus doubling dimension $\ddim \geq 1$.
+\end{remark}
+
+The doubling dimension captures the concept of "volume" growth, and has some interesting properties, some of which we report here from \cite{KL04} (defined using closed balls):
+\begin{itemize}
+    \item For $\Universe = \mathbb{R}^m$ with the Euclidean metric, $\ddim = \Theta(m)$.
+    \item For $\Universe_1 \subseteq \Universe_2$ with the same metric, $\ddim_1 \leq \ddim_2$.
+    \item For $\Universe = \bigcup_{i = 1}^m \Universe_i$ all with the same metric, $\ddim \leq \max_i \ddim_i + \log m$.
+\end{itemize}
+
+Another useful tool for complexity analysis is the concept of an $r$-separated set.
+This captures the idea of the sparsity of the points in a certain set, and is defined as follows.
+
+\begin{defn}[$r$-separated set]
+    A set $S \subseteq (\Universe, d)$ is said to be \textbf{$r$-separated} if for all distinct points $p, q \in S$ we have that $d(p, q) \geq r$.
+\end{defn}
+Following this definition, we introduce another property of the ambient space that we will use in the analysis: the \textbf{doubling capacity}, which can be thought of as a dual measure to the doubling constant $C$.
+
+\begin{defn}[Doubling capacity]\label{def:dcap}
+    The \textbf{doubling capacity} $P$ of a metric space $(\Universe, d)$ is the maximum, over all choices of $p \in \Universe$ and $r > 0$, of the maximum size of an $r$-separated set contained in the ball $B(p,\, 2r)$.
+\end{defn}
+
+Fixing a specific ball in $\Universe$, the doubling constant and the doubling capacity are also known as the covering number and the packing number of that ball, and their relation is well known in the literature \cite{wu2016packing}.
+In particular, if either $C$ or $P$ is finite, then so is the other.
+The following lemma establishes their relationship.
+
+\begin{lemma}
+    Let $(\Universe, d)$ be a metric space with bounded \textit{doubling constant} $C$ and \textit{doubling capacity} $P$, then
+    \[
+        C \leq P \leq C^2
+    \]
+\end{lemma}
+\begin{proof}
+    We prove separately the two inequalities:
+    \begin{itemize}
+        \item $C \leq P$: notice that for any ball in $\Universe$ any maximal packing in the ball also induces a valid covering, by taking as the centers of the covering the points of the packing.
+        Since $C$ is the minimum over $\Universe$, we conclude that $C \leq P$.
+        \item $P \leq C^2$: by applying the definition of doubling constant twice, any ball of radius $2r$ can be covered by at most $C^2$ (open) balls of radius $r/2$. These smaller balls can contain at most a single point of any packing of the bigger ball, hence $P \leq C^2$.
+    \end{itemize}
+\end{proof}
+
+
+A Cover Tree is a data structure subdivided into levels, where each level $\ell \in \mathbb{Z}$ contains a $2^\ell$-separated subset of $R$, whose points also act as the centers of a covering of the entire set $R$ (with balls of radius $2^\ell$).
+These subsets are also known as $2^\ell$-nets in the literature, and are the basis of the Navigating Nets data structure \cite{KL04}.
+The following theorem relates $r$-separated sets and the doubling metrics we introduced so far (\cite{PPP25} Fact 3).
+
+\begin{theo}\label{thm:ddbound}
+    Let $S$ be a $r$-separated subset of the metric space $(\Universe, d)$ with doubling dimension $\ddim$ and doubling capacity $P$.\\
+    If $\ddim, P < +\infty$, then for any $t > r$ and $p \in \Universe$ we have
+    \[
+        \card{B_S(p,\, t)} \leq P 2^{\ceil{\log_2(\frac{t}{2r})} \ddim}
+        \begin{dcases}
+            = P(\frac{t}{2r})^{\ddim} & \text{if } \frac{t}{r} \text{ is a power of 2}\\
+            \leq P(\frac{t}{r})^{\ddim} & \text{in general}
+        \end{dcases}
+    \]
+\end{theo}
+\begin{proof}
+    By repeatedly applying the definition of doubling constant $k \geq 0$ times, we can fully cover the ball $B(p, t)$ with $C^k = 2^{k \ddim}$ balls of radius $\frac{t}{2^k}$.
+    After $k = \ceil{\log_2{\frac{t}{2r}}}$ iterations, each of these (open) balls has radius $\leq 2r$ and can thus contain at most $P$ points of $S$, hence $\card{B_S(p, t)} \leq P2^{k \ddim}$. The rest follows by simple algebraic manipulations.
+\end{proof}
+
+This result will be used extensively in the following sections, as it can bound the number of considered nodes of the tree in terms of $\ddim$ and $P$.\\
+
+\subsection{The aspect ratio}
+The analysis of the Cover Tree algorithms will also depend on the \textbf{aspect ratio} of the reference set $R$, which is defined as follows.
+
+\begin{defn}[Aspect ratio]
+    Let $R$ be a finite subset of a metric space, with $\card R \geq 2$. Then define
+    \[  d_{\max} = \max_{p,q \in R} d(p,q)\]
+    \[  d_{\min} = \min_{\substack{p,q \in R \\ p \neq q}} d(p,q)\]
+    The \textbf{aspect ratio} $\Delta$ of $R$ is defined as $\Delta = \frac{d_{\max}}{d_{\min}}$
+\end{defn}
+\begin{remark}
+    Since $R$ is finite, both $d_{\max}$ (the diameter of $R$) and $d_{\min}$ are well defined, and since $R$ has at least 2 points, $d_{\min} > 0$ and thus $\Delta \geq 1$.
+\end{remark}
+
+Theorem \ref{thm:ddbound} also gives us an interesting result about the aspect ratio of the reference set $R$.
+
+\begin{theo} \label{thm:aspectratio}
+    Let $R$ be a finite subset of a metric space with doubling dimension $\ddim$, and let $\Delta$ be the aspect ratio of $R$ and $n = \card R$ its cardinality.
+    Then $\Delta \geq \frac{1}{4} n^\frac{1}{\ddim}$.
+\end{theo}
+\begin{proof}
+    By viewing $R$ as a $d_{\min}$-separated set, and considering that it can always be enclosed in an open ball of radius $t > d_{\max}$ centered at any point $p \in R$, since $n = \card R = \card{B_R(p, t)}$ we can apply the general bound of Theorem \ref{thm:ddbound} and obtain (after taking the $\log_2$ on both sides)
+    \[
+        \log_2 n
+            \leq \log_2(P) + \ddim \log_2(\frac{t}{d_{\min}})
+    \]
+    We now use the fact that $P \leq C^2$ to obtain $\log_2(P) < 2 \log_2(C) = 2 \ddim$, and hence
+    \[
+        \log_2 n \leq (2+\log_2(\frac{t}{d_{\min}})) \ddim
+    \]
+    In the limit as $t \rightarrow d_{\max}$ from above, $\frac{t}{d_{\min}} = \Delta$ and
+    \[
+        \log_2 \Delta \geq \frac{1}{\ddim} \log_2 n -2
+    \]
+    from which the result immediately follows.
+\end{proof}

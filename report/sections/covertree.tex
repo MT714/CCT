@@ -2,7 +2,7 @@
 
 The Cover Tree data structure built on a reference set $R$ is defined in terms of relations between its fundamental components \cite{BKL06}.
 The conceptual implicit structure is infinite in size, but a reasonable implementation, such as the one initially proposed by Beygelzimer et al. \cite{BKL06}, requires only $\Theta(n)$ space.
-In this report we present a variation of the Cover Tree, known as \textbf{Compressed Cover Tree} \cite{EK24}.
+In this report we present a variation of the Cover Tree, known as \textbf{Compressed Cover Tree} \cite{EK23}.
 The resulting structure remains $\Theta(n)$ in size and is especially convenient for exact search because the pruning conditions can be stated directly on the stored levels.
 The formulation used here relies on open balls to keep some inequalities and equations cleaner, but the underlying ideas are the same as in the original Cover Tree.
 
@@ -10,28 +10,28 @@ The formulation used here relies on open balls to keep some inequalities and equ
 \subsection{Implicit Cover Tree}
 
 A Cover Tree $\T$ is a conceptually infinite tree structure built on top of the reference set $R$, where each node $u$ of the tree is associated with a unique point denoted $\point u \in R$.
-It is a hierarchical structure, in the sense that each node is also associated with a level $l \in \mathbb Z$, and all the nodes at level $l$ have specific geometric properties that relate them to the nodes at adjacent levels.
-We will give a formal definition of the structure in this section, but the main idea is that each level $l$ of the tree contains a $2^l$-separated subset of $R$, and for every level each node $u$ has a parent $v$ in the upper level such that $\point u$ is not too far from $\point v$ (depending on $l$).
-We will refer to the level of a node $u$ as $\lvl u$ and to its parent as $\parent u$; when talking about distances between nodes, we will always mean the distance between the points associated with those nodes $d(u, v) = d(\point u, \point v)$.\\
-The \textbf{cover set} of level $l$ is the set of all nodes of $\T$ with level $l$. We will denote it as $\T_l = \{u \in \T \mid \lvl u = l\}$ and its corresponding set of points as $\mathit{points}(\T_l) \subseteq R$.
+It is a hierarchical structure, in the sense that each node is also associated with a level $\ell \in \mathbb Z$, and all the nodes at level $\ell$ have specific geometric properties that relate them to the nodes at adjacent levels.
+We will give a formal definition of the structure in this section, but the main idea is that each level $\ell$ of the tree contains a $2^\ell$-separated subset of $R$, and for every level each node $u$ has a parent $v$ in the upper level such that $\point u$ is not too far from $\point v$ (depending on $\ell$).
+We will refer to the level of a node $u$ as $\lvl u$ and to its parent as $\parent u$; when talking about distances between nodes, we will always mean the distance between the points associated with those nodes $d(u, v) = d(\point u, \point v)$.
+The \textbf{cover set} of level $\ell$ is the set of all nodes of $\T$ with level $\ell$. We will denote it as $\T_\ell = \{u \in \T \mid \lvl u = \ell\}$ and its corresponding set of points as $\mathit{points}(\T_\ell) \subseteq R$.
 
 
 \begin{defn}[Cover Tree]
-    A \textbf{Cover Tree} $\T$ built on a reference set $R$ and given a distance function $d$ satisfies the following properties for all levels $l \in \mathbb Z$:
+    A \textbf{Cover Tree} $\T$ built on a reference set $R$ and given a distance function $d$ satisfies the following properties for all levels $\ell \in \mathbb Z$:
     \begin{itemize}
-        \item \textbf{Nesting}: $\mathit{points}(\T_{l+1}) \subseteq \mathit{points}(\T_l)$.
-        \item \textbf{Covering}: for every $u \in \T_l$, we have that $\parent u \in \T_{l+1}$ and $d(u, \parent u) < 2^{l+1}$.
-        \item \textbf{Separation}: for every distinct $u,v \in \T_l$ we have that $d(u,\, v ) \geq 2^l$.
+        \item \textbf{Nesting}: $\mathit{points}(\T_{\ell+1}) \subseteq \mathit{points}(\T_\ell)$ and $\mathit{points}(\T_{-\infty}) = R$.
+        \item \textbf{Covering}: for every $u \in \T_\ell$, we have that $\parent u \in \T_{\ell+1}$ and $d(u, \parent u) < 2^{\ell+1}$.
+        \item \textbf{Separation}: for every distinct $u,v \in \T_\ell$ we have that $d(u,\, v ) \geq 2^\ell$.
     \end{itemize}
 \end{defn}
 
 Let's unpack the definition.
-The \textit{nesting} property implies that any point appearing at level $l$ must also appear in all lower levels.
+The \textit{nesting} property implies that any point appearing at level $\ell$ must also appear in all lower levels.
 The \textit{covering} property describes the relation between a node and its parent associated with the upper level.
 Note that in many cases the parent of a node $u$ is associated with the same point as $u$ itself (in other words, $\point u = \point{\parent u}$).
 When this happens, we say that $u$ is a \textbf{self child} of its parent, and the parent-child relation is trivial.
 When the parent is associated with a different point, then $\lvl{u}$ is the first level at which $\point u$ appears, and must then reappear in all lower levels as well, through self children.
-The \textit{separation} property tells us that each cover set $\T_l$ is a $2^l$-separated set.\\
+The \textit{separation} property tells us that each cover set $\T_\ell$ is a $2^\ell$-separated set.\\
 \par
 A realistic implementation avoids storing a node for every level, as it would require an unbounded amount of memory.
 It is possible to simply store a node only when it has more than one child in the implicit tree, meaning it has a child other than the self child.
@@ -41,19 +41,19 @@ This is the original approach used by Beygelzimer et al. \cite{BKL06} and it can
 \subsection{Definition of Compressed Cover Tree}
 
 The main goal behind the \textbf{Compressed Cover Tree} (CCT) is to reduce the number of nodes associated with each point of $R$ while preserving the geometric properties that allow for efficient search, thus keeping the same time complexity in the corresponding algorithms.
-The CCT has vertex set $R$, thus making the node-point association bijective. We will hence use the terms "node" and "point" interchangeably when talking about the structure, and we will refer to the point associated with a node $u$ simply as $u$ itself.\\
-The level of a point $u$ in a CCT denotes only the first level at which $u$ appears, and the parent-child relation is defined only between nodes that are explicitly stored in the structure (not self children).\\
-In order to maintain the same geometric meaning, we will redefine the cover set of the level $l$ as $\T_l = \{u \in R \mid \lvl u \geq l\}$.
-This is necessary since we are no longer storing all the self children of a point, thus we need to also include in the definition of the cover set all the points that have already appeared in upper levels.\\
+The CCT has vertex set $R$, thus making the node-point association bijective. We will hence use the terms "node" and "point" interchangeably when talking about the structure, and we will refer to the point associated with a node $u$ simply as $u$ itself.
+The level of a point $u$ in a CCT denotes only the first level at which $u$ appears, and the parent-child relation is defined only between nodes that are explicitly stored in the structure (not self children).
+In order to maintain the same geometric meaning, we will redefine the cover set of the level $\ell$ as $\T_\ell = \{u \in R \mid \lvl u \geq \ell\}$.
+This is necessary since we are no longer storing all the self children of a point, thus we need to also include in the definition of the cover set all the points that have already appeared in upper levels.
 The tree will have root $r \in R$; for convenience we denote the set of points excluding the root as $R^* = R \setminus \{r\}$, and we will say that the root has level $\lvl r = +\infty$.
 
 
 \begin{defn}[Compressed Cover Tree]\label{def:CCT}
-    A \textbf{Compressed Cover Tree} $\T$ built on a reference set $R \subseteq (\Universe, d)$ associates to each node $u \in R^*$ a \textbf{level} $\lvl{u} \in \mathbb{Z}$ and a \textbf{parent} $\parent{u} \in R$ with the following properties:
+    A \textbf{Compressed Cover Tree} $\T$ built on a reference set $R \subseteq (\Universe, d)$ has root $r \in R$ and associates to each node $u \in R^* = R \setminus \{r\}$ a \textbf{level} $\lvl{u} \in \mathbb{Z}$ and a \textbf{parent} $\parent{u} \in R$ with the following properties:
     \begin{itemize}
         \item \textbf{Consistency}: for every point $u \in R^*$ we have that $\lvl u < \lvl{\parent u}$.
         \item \textbf{Covering}: for every point $u \in R^*$ we have that $d(u,\, \parent u) < 2^{\lvl u +1}$.
-        \item \textbf{Separation}: for every distinct points $u,v \in \T_l$ we have that $d(u,\, v) \geq 2^l$ for all $l \in \mathbb Z$.
+        \item \textbf{Separation}: for every distinct points $u,v \in \T_\ell$ we have that $d(u,\, v) \geq 2^\ell$ for all $\ell \in \mathbb Z$.
     \end{itemize}
 \end{defn}
 
@@ -89,17 +89,17 @@ An immediate property that arises from the definition is that the level assigned
 When studying the algorithms that operate on the CCT, we will start from the root and move down the tree, visiting one level at a time; it will thus be useful to derive some properties that relate each node with its children and ancestors.\\
 
 We denote the set of children of a point $p$ as $\children p = \{u \in R \mid \parent u = p\}$, and we will refer to the subtree rooted at $p$ as $\T(p)$.
-Even more useful is the concept of lower subtree of $p$ for level $l \leq \lvl p$, denoted as $\T(p,\, l)$, which is the subtree rooted at the implicit self child of $p$ which would be located at level $l$.
-It is obtained by pruning from $\T(p)$ any branches that come from points $u \in \children p$ with level $\lvl u \geq l$.
+Even more useful is the concept of lower subtree of $p$ for level $\ell \leq \lvl p$, denoted as $\T(p,\, \ell)$, which is the subtree rooted at the implicit self child of $p$ which would be located at level $\ell$.
+It is obtained by pruning from $\T(p)$ any branches that come from points $u \in \children p$ with level $\lvl u \geq \ell$.
 
 \begin{defn}[Lower subtree]
-    Let $p \in R$ and $l \leq \lvl p$.\\
-    The \textbf{lower subtree} of $p$ at level $l$ is
+    Let $p \in R$ and $\ell \leq \lvl p$.\\
+    The \textbf{lower subtree} of $p$ at level $\ell$ is
     \[
-        \T(p,\, l) = \T(p) \setminus \bigcup_{\substack{u \in \children p \\ \lvl u \geq l}} \T(u)
+        \T(p,\, \ell) = \T(p) \setminus \bigcup_{\substack{u \in \children p \\ \lvl u \geq \ell}} \T(u)
     \]
 \end{defn}
-Notice that the root of a lower subtree $\T(p,\, l)$ is still $p$, but all its proper descendants have level strictly less than $l$; we can thus consider the level of $p$ to be $l$ for the purpose of the geometric properties of the lower subtree, while the rest of the tree remains unchanged.\\
+Notice that the root of a lower subtree $\T(p,\, \ell)$ is still $p$, but all its proper descendants have level strictly less than $\ell$; we can thus consider the level of $p$ to be $\ell$ for the purpose of the geometric properties of the lower subtree, while the rest of the tree remains unchanged.\\
 From the definition of the CCT, we can derive the following properties, which will be useful for the algorithms and their analysis.
 \begin{lemma}\label{lemma:childdist}
     Let $\T$ be a CCT built on $R$, and consider a point $p \in R$.\\
@@ -109,30 +109,30 @@ From the definition of the CCT, we can derive the following properties, which wi
     By applying both the \textit{covering} and the \textit{consistency} properties it follows immediately that $d(p, u) = d(u, \parent u) < 2^{\lvl u + 1} \leq 2^{\lvl p}$.
 \end{proof}
 
-Lemma \ref{lemma:childdist} states that the children of $p$ are completely contained in the open ball $B(p, 2^{\lvl p})$; we can extend this line of reasoning to the whole lower subtree $\T(p, l)$ for any $l \leq \lvl p$.
+Lemma \ref{lemma:childdist} states that the children of $p$ are completely contained in the open ball $B(p, 2^{\lvl p})$; we can extend this line of reasoning to the whole lower subtree $\T(p,\, \ell)$ for any $\ell \leq \lvl p$.
 \begin{theo}[Containment property]\label{thm:discdist}
     Let $\T$ be a CCT built on $R$, and consider a point $p \in R$ and a level $-\infty < l \leq \lvl p$.
-    Then $\forall u \in \T(p,\, l)$, we have $d(p, u) < 2^{l +1}$.
+    Then $\forall u \in \T(p,\, \ell)$, we have $d(p, u) < 2^{\ell +1}$.
 \end{theo}
 \begin{proof}
     Since $u$ is in the subtree of $p$, there is a descending path $p = v_0, v_1, \dots, v_t = u$ such that $v_{i+1} \in \children{v_i}$ for all $0 \leq i < t$.
-    Also, by construction of the lower subtree, we can consider point $p = v_0$ to have level $l$.
-    Thus, by \textit{consistency}, $l = \lvl{v_0} > \lvl{v_1} > \dots > \lvl{v_t}$ and $\lvl{v_i} \leq l-i$.
+    Also, by construction of the lower subtree, we can consider point $p = v_0$ to have level $\ell$.
+    Thus, by \textit{consistency}, $\ell = \lvl{v_0} > \lvl{v_1} > \dots > \lvl{v_t}$ and $\lvl{v_i} \leq \ell-i$.
     By applying the triangle inequality to the path of nodes and Lemma \ref{lemma:childdist} we have
     \[
         d(p, u) = d(v_0, v_t)
             \leq \sum_{i = 0}^{t-1} d(v_i, v_{i+1})
             < \sum_{i = 0}^{t-1} 2^{\lvl{v_i}}
-            \leq \sum_{i = 0}^{t-1} 2^{l-i}
-            = 2^l \sum_{i = 0}^{t-1} 2^{-i}
-            < 2^{l+1}
+            \leq \sum_{i = 0}^{t-1} 2^{\ell-i}
+            = 2^\ell \sum_{i = 0}^{t-1} 2^{-i}
+            < 2^{\ell+1}
     \]
     which concludes the proof.
 \end{proof}
 
 \subsubsection{Height of the tree}
 Another key ingredient for the analysis of the algorithms discussed further on is the height of the tree.
-Before defining and bounding the height of a CCT, we discuss the levels assigned to a point of the tree.\\
+Before defining and bounding the height of a CCT, we discuss the levels assigned to a point of the tree.
 We define the height of a CCT as the number of distinct levels occupied by its non-root points.
 
 \begin{defn}[Level set and height]
@@ -142,16 +142,16 @@ We define the height of a CCT as the number of distinct levels occupied by its n
 \end{defn}
 
 Bounding the height of the tree lets us bound the number of iterations performed by algorithms on the structure, and hence derive their time complexity.
-For this purpose we define two useful levels: the \textbf{root level} $l_{\max} = \max_{u \in R^*} \lvl u + 1$, which is the smallest level the root may have while preserving the Cover Tree properties; and the \textbf{bottom level} $l_{\min} = \min_{u \in R^*} \lvl u$, the smallest level assigned to any point in $R^*$.
-Note that the root level is not an element of the level set $\LT$, whereas the bottom level is.\\
+For this purpose we define two useful levels: the \textbf{root level} $\ell_{\max} = \max_{u \in R^*} \lvl u + 1$, which is the smallest level the root may have while preserving the Cover Tree properties; and the \textbf{bottom level} $\ell_{\min} = \min_{u \in R^*} \lvl u$, the smallest level assigned to any point in $R^*$.
+Note that the root level is not an element of the level set $\LT$, whereas the bottom level is.
 We now derive a bound on the height of the tree in terms of the aspect ratio of the reference set.
-\begin{lemma}[$l_{\min}$ is unique]
+\begin{lemma}[$\ell_{\min}$ is unique]
     Let $\T$ be a CCT built on the reference set $R$.\\
-    Then $l_{\min} = \floor{\log_2(d_{\min})}$.
+    Then $\ell_{\min} = \floor{\log_2(d_{\min})}$.
 \end{lemma}
 \begin{proof}
-    By Theorem \ref{thm:lvlfunc}, $l_{\min} \geq \floor{\log_2(d_{\min})}$.
-    Since $\T_{l_{\min}} = R$, by the \textit{separation} condition we have that $d_{\min} \geq 2^{l_{\min}}$, which implies $l_{\min} \leq \floor{\log_2(d_{\min})}$.
+    By Theorem \ref{thm:lvlfunc}, $\ell_{\min} \geq \floor{\log_2(d_{\min})}$.
+    Since $\T_{\ell_{\min}} = R$, by the \textit{separation} condition we have that $d_{\min} \geq 2^{\ell_{\min}}$, which implies $\ell_{\min} \leq \floor{\log_2(d_{\min})}$.
 \end{proof}
 
 \begin{theo}[Height bound]\label{thm:heightbound}
@@ -159,12 +159,14 @@ We now derive a bound on the height of the tree in terms of the aspect ratio of 
     Then $\card{\LT} \leq 1 + \ceil{\log_2(\Delta)}$.
 \end{theo}
 \begin{proof}
-    By Theorem \ref{thm:lvlfunc} and the previous Lemma, we have that $l_{\max} \leq 1 + \floor{\log_2(d_{\max})}$ and $l_{\min} = \floor{\log_2(d_{\min})}$. Then
+    By Theorem \ref{thm:lvlfunc} and the previous Lemma, we have that $\ell_{\max} \leq 1 + \floor{\log_2(d_{\max})}$ and $\ell_{\min} = \floor{\log_2(d_{\min})}$. Then
     \begin{align*}
-        \card{\LT} &\leq l_{\max} - l_{\min}\\
+        \card{\LT} &\leq \ell_{\max} - \ell_{\min}\\
             &\leq 1 + \floor{\log_2(d_{\max})} - \floor{\log_2(d_{\min})}\\
             &\leq 1 + \ceil{\log_2(d_{\max}) - \log_2(d_{\min})}\\
             &= 1 + \ceil{\log_2(\Delta)}
     \end{align*}
 \end{proof}
-An interesting fact derived by applying the result of Theorem \ref{thm:aspectratio} to the previous theorem is that the height bound of Theorem \ref{thm:heightbound} cannot be tighter than $\frac{1}{\ddim} \log_2 n -1$.
+
+It's easy to show that the height bound derived in the previous theorem cannot be asymptotically tighter than $\bigO(\frac{1}{\ddim} \log n)$.
+In fact, by applying Theorem \ref{thm:aspectratio} we obtain the relation $1 + \ceil{\log_2(\Delta)} \geq \frac{1}{\ddim} \log_2 n -1$.

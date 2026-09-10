@@ -1,9 +1,7 @@
 .DS_Store
-*/.vscode/
+.vscode/
 
 report/build/
 report/main.synctex.gz
 
 java/bin/
-
-c++/build/
