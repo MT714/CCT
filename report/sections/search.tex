@@ -221,12 +221,12 @@ This fact justifies the steps in Algorithm \ref{alg:findLambda}.
 
 \begin{theo}[Time complexity of Algorithm \ref{alg:findLambda}]\label{thm:lambdaComplexity}
     Let $S$ be a subset of $T_\ell$ for some level $\ell$.\\
-    Algorithm \ref{alg:findLambda} has time complexity $\bigO(\card{S} \log k + k)$.
+    Algorithm \ref{alg:findLambda} has time complexity $\bigO(\card{S} \log k)$.
 \end{theo}
 \begin{proof}
     Line \ref{alg4:bf} calls Algorithm \ref{alg:bfNN} which returns in time $\bigO(\card{S} \log k)$.\\
-    We assume that $\card{\T(p,\, \ell)}$ can be read in time $\bigO(1)$ for every combination of $p \in R$ and $\ell \in \LT$; this means line \ref{alg4:sum} has complexity $\bigO(k)$.
-    The total time complexity is hence $\bigO(\card{S} \log k + k)$.
+    We assume that $\card{\T(p,\, \ell)}$ can be read in time $\bigO(1)$ for every combination of $p \in R$ and $\ell \in \LT$; this means line \ref{alg4:sum} has complexity $\bigO(m = \min \{k,\, \card{S}\}) = \bigO(\card{S})$.
+    The total time complexity is hence $\bigO(\card{S} \log k + m) = \bigO(\card{S} \log k)$.
 \end{proof}
 
 In the proof of the previous theorem, we assumed that $\card{\T(p,\, \ell)}$ can be read in constant time.
@@ -333,7 +333,7 @@ As before, we first prove a supporting lemma.
 
 \begin{theo}[Time complexity of Algorithm \ref{alg:searchK}]
     Let $d_k^* = d(q,\, \nn_k)$ be the distance from $q$ to the $k$-th nearest neighbor and $d_{\min}$ be the minimum pairwise distance of $R \cup \{q\}$.\\
-    Algorithm  \ref{alg:searchK} has time complexity $\bigO((P^2 4^\ddim \log k + k) \log \Delta + P (5 \frac{d_k^*}{d_{\min}})^\ddim \log k)$.
+    Algorithm  \ref{alg:searchK} has time complexity $\bigO((P^2 4^\ddim \log \Delta + P (5 \frac{d_k^*}{d_{\min}})^\ddim) \log k)$.
 \end{theo}
 \begin{proof}
     We bound separately the complexity of the loop and the last brute force phase.\\
@@ -341,32 +341,31 @@ As before, we first prove a supporting lemma.
     For each $i < j$ we have that $d(q,\, \lambda) < 2 \cdot 2^{\ell_i+1}$, so $Q_i \subseteq B(q,\, 4 \cdot 2^{\ell_i+1})$ and is $2^{\ell_i}$-separated, hence we can apply Theorem \ref{thm:ddbound} to conclude $\card{Q_i} \leq P 4^\ddim$.
     When transitioning from iteration $i-1$ to $i$, each point $q \in Q_{i-1}$ may contribute its children at level $\ell_i$.
     Since these children lie within distance $2^{\ell_i+1}$ of $q$ and are $2^{\ell_i}$-separated, we have $\card{\Children{u}{\ell_i}} \leq P$, so that the total number of visited nodes at each iteration is $\card{C_i} \leq P^2 4^\ddim$.
-    By Theorem \ref{thm:lambdaComplexity}, the procedure called in line \ref{alg3:lambdaCall}, has time complexity $\bigO(\card{C_i} \log k + k) = \bigO(P^2 4^\ddim \log k + k)$.
-    Since we iterate at most $\card \LT = \bigO(\log \Delta)$ times, the complexity of the looping phase is $\bigO((P^2 4^\ddim \log k + k) \log \Delta)$.
+    By Theorem \ref{thm:lambdaComplexity}, the procedure called in line \ref{alg3:lambdaCall}, has time complexity $\bigO(\card{C_i} \log k) = \bigO(P^2 4^\ddim \log k)$.
+    Since we iterate at most $\card \LT = \bigO(\log \Delta)$ times, the complexity of the looping phase is $\bigO(P^2 4^\ddim \log k \log \Delta)$.
     After iteration $j$, by Lemma \ref{lemma:lastSearchK} we have that $T \subseteq B(q,\, 5 d_k^*)$, and $T$ is $d_{\min}$-separated.
     We can hence apply again Theorem \ref{thm:ddbound} to obtain the bound $\card{T} \leq P (5 \frac{d_k^*}{d_{\min}})^\ddim$.
     Algorithm \ref{alg:bfNN} is now run with time complexity $\bigO(\card{T} \log k) = \bigO(P (5 \frac{d_k^*}{d_{\min}})^\ddim \log k)$.
-    In conclusion, the total time complexity is $\bigO((P^2 4^\ddim \log k + k) \log \Delta + P (5 \frac{d_k^*}{d_{\min}})^\ddim \log k)$
+    In conclusion, the total time complexity is $\bigO((P^2 4^\ddim \log k \log \Delta + P (5 \frac{d_k^*}{d_{\min}})^\ddim \log k)$
 \end{proof}
 
 Similarly to the case for Algorithm \ref{alg:search1}, this result reflects the behaviour of the procedure, with some added complexity depending on the choice of $k$.
-In the case where $k \ll P^2 4^\ddim \log k$, the time complexity simplifies to $\bigO((P^2 4^\ddim \log \Delta + P(5 \frac{d_k^*}{d_{\min}})^\ddim) \log k)$.
 Setting, for example, $k = 1$, we can recover the complexity of Algorithm \ref{alg:search1}, with the only difference being on the doubled constant factor of the ratio $\frac{d_k^*}{d_{\min}}$.
 
 We also report the time complexity of the algorithm using the expansion constant.
 
 \begin{theo}[Time complexity in terms of expansion constant]
     Let $c = c(R \cup \{q\})$ be the expansion constant (Definition \ref{def:exp}) of the set $R \cup \{q\}$.\\
-    Algorithm \ref{alg:searchK} has time complexity $\bigO((P^2 4^\ddim \log k + k)c^2 \log n + c^3 k \log k)$.
+    Algorithm \ref{alg:searchK} has time complexity $\bigO((P^2 4^\ddim \log n + c k) c^2 \log k)$.
 \end{theo}
 
 \begin{proof} (sketch)\\
     Elkin and Kurlin in \cite{EK23} Lemma 4.8 proved that the loop condition of line \ref{alg3:endCondition} makes the number of iteration $\bigO(c^2 \log n)$.
-    In every iteration, as previously analysed, $P^2 4^\ddim$ nodes are considered, and the procedure called in line \ref{alg3:lambdaCall} has complexity $\bigO(P^2 4^\ddim \log k + k)$.
+    In every iteration, as previously analysed, $P^2 4^\ddim$ nodes are considered, and the procedure called in line \ref{alg3:lambdaCall} has complexity $\bigO(P^2 4^\ddim \log k)$.
     It remains to understand how many nodes are visited after the loop ends.
     Let $j$ be the last iteration of the loop.
     By Lemma \ref{lemma:lastSearchK} $T \subseteq B(q,\, 5 d(q,\, \nn_k))$.
     By applying the definition of $c = c(R \cup \{q\})$ three times, we obtain $\card{T} \leq c^3 \card{B_{R\cup \{q\}}(q,\, \frac{5}{8} d(q,\, \nn_k)} \leq c^3 k$ (since the smaller ball can only contain up to $k$ points).
     Running Algorithm \ref{alg:bfNN} on $T$ has complexity $\bigO(c^3 k \log k)$.
-    The total complexity is hence $\bigO((P^2 4^\ddim \log k + k)c^2 \log n + c^3 k \log k)$.
+    The total complexity is hence $\bigO(P^2 4^\ddim c^2 \log k \log n + c^3 k \log k)$.
 \end{proof}
